@@ -4,7 +4,6 @@ import netlify from '@astrojs/netlify';
 
 export default defineConfig({
   adapter: netlify(),
-  output: 'server',
   trailingSlash: 'never',
   build: {
     format: 'file'

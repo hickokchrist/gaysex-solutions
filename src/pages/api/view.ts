@@ -22,7 +22,6 @@ function country(request: Request) {
 }
 
 export const POST: APIRoute = async ({ request }) => {
-  console.log('env check:', !!SUPABASE_URL, !!SERVICE_KEY);	
   if (!SUPABASE_URL || !SERVICE_KEY) return new Response(null, { status: 500 });
 
   let body: any;
