@@ -1,9 +1,16 @@
 ---
-const { 
+interface Props {
+  title?: string;
+  description?: string;
+  image?: string;
+}
+
+const {
   title = "Gaysex Solutions",
   description = "Hole McJail's personal website and portfolio.",
-  image = "/images/og-default.webp"
+  image = "/images/og-default.webp",
 } = Astro.props;
+
 const currentPath = Astro.url.pathname;
 const ogImage = image.startsWith('http') ? image : `https://gaysex.solutions${image}`;
 ---
@@ -17,10 +24,11 @@ const ogImage = image.startsWith('http') ? image : `https://gaysex.solutions${im
   <meta property="og:title" content={title} />
   <meta property="og:description" content={description} />
   <meta property="og:image" content={ogImage} />
-  <meta property="og:url" content={`https://gaysex.solutions${Astro.url.pathname}`} />
+  <meta property="og:url" content={`https://gaysex.solutions${currentPath}`} />
   <meta property="og:type" content="website" />
   <meta name="twitter:card" content="summary_large_image" />
   <slot name="head" />
+
   <style>
     :root {
       --black:        #000008;
@@ -43,44 +51,13 @@ const ogImage = image.startsWith('http') ? image : `https://gaysex.solutions${im
       min-height: 100%;
       background: var(--black);
       color: var(--white);
-	  text-shadow: 0 0 1px rgba(0,0,0,0.9);
-      font-family: 'Press Start 2P', 'Courier New', Courier, monospace;
+      text-shadow: 0 0 1px rgba(0, 0, 0, 0.9);
+      font-family: 'Courier New', Courier, monospace;
       overflow-x: hidden;
-	  font-size: 1.15rem;
-	  line-height: 1.9;
-	  font-weight: 500;
-	  text-rendering: optimizeLegibility;
-	  
-	  
-    }
-
-    a { color: var(--cyan); text-decoration: none; text-shadow: 0 0 8px rgba(0,234,255,0.5); }
-    a:hover { text-decoration: underline; color: var(--gold); text-shadow: 0 0 10px rgba(255,216,77,0.5); }
-    
-    a, a:link, a:visited { color: #00eaff !important; text-decoration: underline; font-weight: bold; }
-    a:hover { color: var(--gold) !important; text-decoration: underline; }
-	
-	a { color: #00eaff; text-decoration: underline; font-weight: bold; }
-    a:visited { color: #00eaff; }
-    a:hover { color: var(--gold); text-decoration: underline; }
-    :global(a), :global(a:visited) { color: #00eaff !important; }
-    :global(a:hover) { color: var(--gold) !important; }
-    
-	/* BACKGROUND */
-    #bg {
-      position: fixed;
-      inset: 0;
-      z-index: 0;
-      background: var(--black);
-    }
-    #bg::after {
-      content: '';
-      position: absolute;
-      inset: 0;
-      background: radial-gradient(ellipse at center,
-        rgba(0,0,10,0.35) 0%,
-        rgba(0,0,10,0.72) 70%,
-        rgba(0,0,10,0.92) 100%);
+      font-size: 1.15rem;
+      line-height: 1.9;
+      font-weight: 500;
+      text-rendering: optimizeLegibility;
     }
 
     /* TOP BAR */
@@ -89,9 +66,9 @@ const ogImage = image.startsWith('http') ? image : `https://gaysex.solutions${im
       top: 0; left: 0; right: 0;
       height: var(--nav-top);
       z-index: 200;
-      background: rgba(0,2,18,0.93);
+      background: rgba(0, 2, 18, 0.93);
       border-bottom: 2px solid var(--panel-border);
-      box-shadow: 0 2px 18px rgba(0,200,255,0.13);
+      box-shadow: 0 2px 18px rgba(0, 200, 255, 0.13);
       display: flex;
       align-items: center;
       padding: 0 14px;
@@ -109,58 +86,58 @@ const ogImage = image.startsWith('http') ? image : `https://gaysex.solutions${im
       border-radius: 3px;
     }
     #hamburger:hover {
-      background: rgba(0,200,255,0.1);
+      background: rgba(0, 200, 255, 0.1);
     }
     #hamburger span {
       display: block;
-      width: 24px; height: 2px;
+      width: 24px;
+      height: 2px;
       background: var(--cyan);
       transition: all 0.3s;
     }
 
-	#site-title {
-	  font-size: 1.05rem;
-	  letter-spacing: 0.18em;
-	  color: var(--cyan);
-	  text-shadow: 0 0 12px var(--cyan);
-	  text-transform: uppercase;
-	  text-decoration: none !important;
-
-	  /* --- Change these properties --- */
-	  display: inline-flex;  /* Shrink-wraps the container to the content */
-	  width: auto;           /* Removes flex: 1 stretching */
-	  flex: 0 1 auto;        /* Prevents it from taking remaining space */
-	  min-width: 0;
-	}
+    #site-title {
+      font-size: 1.05rem;
+      letter-spacing: 0.18em;
+      color: var(--cyan);
+      text-shadow: 0 0 12px var(--cyan);
+      text-transform: uppercase;
+      font-weight: bold;
+      text-decoration: none;
+      display: inline-flex;
+      width: auto;
+      flex: 0 1 auto;
+      min-width: 0;
+    }
     #site-title span { color: var(--gold); }
 
-	.live-dot {
-      width: 9px; height: 9px;
+    .live-dot {
+      width: 9px;
+      height: 9px;
       border-radius: 50%;
       background: var(--green);
       box-shadow: 0 0 8px var(--green);
       animation: pulse-dot 1.6s ease-in-out infinite;
       flex-shrink: 0;
-
-      /* --- Use this approach instead --- */
       position: relative;
       border: none;
       cursor: pointer;
-      background-color: var(--green);
-	  margin-left:auto;
+      margin-left: auto;
     }
-
     .live-dot::before {
       content: '';
       position: absolute;
-      top: -12px;
-      right: -12px;
-      bottom: -12px;
-      left: -12px;
+      inset: -12px;
     }
     @keyframes pulse-dot {
-      0%,100% { opacity: 1; transform: scale(1); }
+      0%, 100% { opacity: 1; transform: scale(1); }
       50%      { opacity: 0.4; transform: scale(0.7); }
+    }
+    @media (min-width: 701px) {
+      #live-dot-btn {
+        pointer-events: none;
+        cursor: default;
+      }
     }
 
     /* SIDE NAV */
@@ -174,14 +151,14 @@ const ogImage = image.startsWith('http') ? image : `https://gaysex.solutions${im
       background: var(--panel);
       border-right: 2px solid var(--panel-border);
       box-shadow:
-        inset -2px 0 0 rgba(255,255,255,0.07),
-        inset  2px 0 0 rgba(0,0,0,0.5),
-        4px 0 28px rgba(0,0,0,0.7),
-        4px 0 8px  rgba(0,180,255,0.08);
+        inset -2px 0 0 rgba(255, 255, 255, 0.07),
+        inset  2px 0 0 rgba(0, 0, 0, 0.5),
+        4px 0 28px rgba(0, 0, 0, 0.7),
+        4px 0 8px  rgba(0, 180, 255, 0.08);
       display: flex;
       flex-direction: column;
       overflow-y: auto;
-      transition: transform 0.3s cubic-bezier(.4,0,.2,1);
+      transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
     }
 
     .nav-header {
@@ -201,8 +178,10 @@ const ogImage = image.startsWith('http') ? image : `https://gaysex.solutions${im
       gap: 10px;
       padding: 10px 16px;
       font-size: 0.82rem;
+      font-weight: bold;
       letter-spacing: 0.1em;
-      color: var(--white);
+      color: var(--cyan);
+      text-shadow: 0 0 8px rgba(0, 234, 255, 0.5);
       text-transform: uppercase;
       cursor: pointer;
       transition: background 0.15s, color 0.15s;
@@ -210,15 +189,19 @@ const ogImage = image.startsWith('http') ? image : `https://gaysex.solutions${im
       text-decoration: none;
     }
     .nav-link:hover, .nav-link.active {
-      background: rgba(0,200,255,0.1);
-      color: var(--cyan);
+      background: rgba(0, 200, 255, 0.1);
+      color: var(--gold);
+      text-shadow: 0 0 10px rgba(255, 216, 77, 0.5);
       border-left-color: var(--cyan);
       text-decoration: none;
     }
-    .nav-link .icon { font-size: 1rem; width: 20px; text-align: center; filter: sepia(1) saturate(10) hue-rotate(170deg); }
-    .nav-link { text-decoration: none !important; }
-    .nav-link .nav-text { text-decoration: underline; }
-    .nav-link:hover .nav-text, .nav-link.active .nav-text { text-decoration: none; }
+    .nav-link .icon {
+      font-size: 1rem;
+      width: 20px;
+      text-align: center;
+      filter: sepia(1) saturate(10) hue-rotate(170deg);
+    }
+
     .nav-footer {
       padding: 12px 14px;
       font-size: 0.6rem;
@@ -235,7 +218,7 @@ const ogImage = image.startsWith('http') ? image : `https://gaysex.solutions${im
       padding: 1px 5px;
       font-size: 0.75rem;
       font-family: 'Courier New', monospace;
-      box-shadow: inset 0 1px 3px rgba(0,0,0,0.8);
+      box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.8);
     }
 
     /* MAIN */
@@ -246,11 +229,12 @@ const ogImage = image.startsWith('http') ? image : `https://gaysex.solutions${im
       position: relative;
       z-index: 10;
       padding: 24px 28px 60px;
+      overflow-y: auto;
     }
 
     /* MARQUEE */
     .marquee-wrap {
-      background: rgba(0,0,0,0.7);
+      background: rgba(0, 0, 0, 0.7);
       border: 1px solid var(--panel-border);
       border-left: 3px solid var(--cyan);
       padding: 6px 0;
@@ -275,44 +259,73 @@ const ogImage = image.startsWith('http') ? image : `https://gaysex.solutions${im
       100% { transform: translateX(-50%); }
     }
 
-    /* PAGE SHARED STYLES */
-
-    .info-block {
+    /* SCROLL TOP & LIGHTBOX */
+    #scroll-top {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      z-index: 500;
       background: var(--panel);
-      border: 1px solid var(--panel-border);
-      box-shadow:
-        inset 1px 1px 0 rgba(255,255,255,0.06),
-        0 4px 20px rgba(0,0,0,0.5);
-      padding: 20px;
-      font-size: 0.82rem;
-      line-height: 1.8;
-      color: var(--white);
-      opacity: 0.9;
-      margin-bottom: 16px;
-    }
-    .info-block p + p { margin-top: 12px; }
-
-    .links-list { list-style: none; display: flex; flex-direction: column; gap: 8px; }
-    .links-list li::before { content: '>> '; color: var(--cyan); }
-    .links-list a { color: var(--gold); }
-
-    .btn {
-      background: linear-gradient(180deg, #001848, #000b2a);
       border: 1px solid var(--cyan);
       color: var(--cyan);
       font-family: 'Courier New', monospace;
-      font-size: 0.75rem;
-      letter-spacing: 0.2em;
-      padding: 8px 20px;
+      font-size: 0.7rem;
+      letter-spacing: 0.15em;
+      padding: 6px 12px;
       cursor: pointer;
-      text-transform: uppercase;
-      transition: background 0.2s, box-shadow 0.2s;
-      align-self: flex-start;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.3s, box-shadow 0.2s;
     }
-    .btn:hover {
-      background: rgba(0,200,255,0.15);
-      box-shadow: 0 0 12px rgba(0,200,255,0.3);
+    #scroll-top.visible {
+      opacity: 1;
+      pointer-events: auto;
     }
+    #scroll-top:hover {
+      box-shadow: 0 0 12px rgba(0, 234, 255, 0.3);
+      color: var(--gold);
+      border-color: var(--gold);
+    }
+
+    #lightbox {
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    #lightbox-overlay {
+      position: absolute;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.92);
+      cursor: zoom-out;
+    }
+    #lightbox-inner {
+      position: relative;
+      z-index: 1;
+      overflow: auto;
+      max-width: 95vw;
+      max-height: 95vh;
+      cursor: zoom-out;
+    }
+    #lightbox-img {
+      display: block;
+      width: 100%;
+      height: auto;
+      object-fit: contain;
+      border: 1px solid var(--panel-border);
+      transition: width 0.1s;
+    }
+
+    #nav-overlay {
+      display: none;
+      position: fixed;
+      inset: var(--nav-top) 0 0 0;
+      background: rgba(0, 0, 0, 0.5);
+      z-index: 99;
+    }
+    #nav-overlay.show { display: block; }
 
     /* MOBILE */
     @media (max-width: 700px) {
@@ -320,359 +333,241 @@ const ogImage = image.startsWith('http') ? image : `https://gaysex.solutions${im
       #sidenav { transform: translateX(calc(-1 * var(--nav-width))); }
       #sidenav.open { transform: translateX(0); }
       #main { margin-left: 0; padding: 16px 14px 50px; }
-	  #site-title {
-    font-size: 0.87rem;
-    letter-spacing: 0.03em;
-  }
-    
-	  .home-marquee { display: none; }
-	  .home-title .title-decor,
-	  .home-title .title-sub { display: none; }
+      #site-title {
+        font-size: 0.87rem;
+        letter-spacing: 0.03em;
+      }
+      .home-marquee { display: none; }
     }
-
-    #nav-overlay {
-      display: none;
-      position: fixed;
-      inset: var(--nav-top) 0 0 0;
-      background: rgba(0,0,0,0.5);
-      z-index: 99;
-    }
-    #nav-overlay.show { display: block; }
-	
-#main {
-    overflow-y: auto;
-  }
- 
   </style>
+
   <style is:global>
-  	.page-heading {
-		font-size: 1.5rem;
-		-webkit-text-stroke: 1px var(--cyan);
-		color: var(--cyan);
-		letter-spacing: 0.05em;
-		text-transform: uppercase;
-		margin-bottom: 18px;
-		text-shadow: 0 0 10px var(--cyan), 0px 0px 1px rgba(232,240,255,0.8);
-}
-  ::-webkit-scrollbar {
-    width: 8px;
-  }
-  ::-webkit-scrollbar-track {
-    background: #000008;
-  }
-  ::-webkit-scrollbar-thumb {
-    background: #1a3a6e;
-  }
-  ::-webkit-scrollbar-thumb:hover {
-    background: #00eaff;
-  }
-  * {
+    a, a:visited {
+      color: var(--cyan);
+      text-decoration: underline;
+      text-shadow: 0 0 8px rgba(0, 234, 255, 0.5);
+    }
+    a:hover {
+      color: var(--gold);
+      text-shadow: 0 0 10px rgba(255, 216, 77, 0.5);
+    }
 
-    scrollbar-color: #1a3a6e #000008;
-  }
-  .post-nav {
-  margin-top: 24px;
-  padding: 12px 0;
-  border-top: 1px solid #1a3a6e;
-  font-size: 0.78rem;
-  letter-spacing: 0.1em;
-}
+    ::-webkit-scrollbar { width: 8px; }
+    ::-webkit-scrollbar-track { background: #000008; }
+    ::-webkit-scrollbar-thumb { background: #1a3a6e; }
+    ::-webkit-scrollbar-thumb:hover { background: #00eaff; }
+    * { scrollbar-color: #1a3a6e #000008; }
 
-.breadcrumb {
-  font-size: 0.68rem;
-  letter-spacing: 0.12em;
-  color: var(--dim);
-  margin-bottom: 14px;
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  flex-wrap: wrap;
-}
-.breadcrumb a {
-  color: var(--cyan) !important;
-  text-decoration: none !important;
-}
-.breadcrumb a:hover {
-  color: var(--gold) !important;
-}
-.breadcrumb span {
-  color: var(--dim);
-}
-.crumb-current {
-  color: var(--white);
-}
-#scroll-top {
-  position: fixed;
-  bottom: 24px;
-  right: 24px;
-  z-index: 500;
-  background: var(--panel);
-  border: 1px solid var(--cyan);
-  color: var(--cyan);
-  font-family: 'Courier New', monospace;
-  font-size: 0.7rem;
-  letter-spacing: 0.15em;
-  padding: 6px 12px;
-  cursor: pointer;
-  opacity: 0;
-  pointer-events: none;
-  transition: opacity 0.3s, box-shadow 0.2s;
-}
-#scroll-top.visible {
-  opacity: 1;
-  pointer-events: auto;
-}
-#scroll-top:hover {
-  box-shadow: 0 0 12px rgba(0,234,255,0.3);
-  color: var(--gold);
-  border-color: var(--gold);
-}
-.apod-media {
-  width: 100%;
-  height: auto;
-  display: block;
-  margin: 0 auto 16px;
-  border: 1px solid var(--panel-border);
-  background: #000;
-}
-.img-item {
-  margin: 0 0 16px 0;
-  max-width: 100%;
-}
-.img-item.float-right {
-  float: right;
-  margin: 0 0 16px 20px;
-  max-width: 65%;
-}
+    .page-heading {
+      font-size: 1.5rem;
+      -webkit-text-stroke: 1px var(--cyan);
+      color: var(--cyan);
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      margin-bottom: 18px;
+      text-shadow: 0 0 10px var(--cyan), 0 0 1px rgba(232, 240, 255, 0.8);
+    }
 
-.img-item.float-left {
-  float: left;
-  margin: 0 20px 16px 0;
-  max-width: 65%;
-}
-.img-item.float-col {
-  width: clamp(200px, 50%, 600px);
-}
-.float-wrap {
-  overflow: hidden;
-  margin-bottom: 16px;
-}
-.img-grid {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 16px;
-  margin: 16px 0;
-}
+    .info-block {
+      background: var(--panel);
+      border: 2px solid var(--panel-border);
+      border-radius: 10px;
+      border-left: 4px solid var(--cyan);
+      box-shadow:
+        inset 1px 1px 0 rgba(255, 255, 255, 0.06),
+        0 4px 20px rgba(0, 0, 0, 0.5);
+      padding: 10px;
+      font-size: 1.05rem;
+      line-height: 1.5;
+      color: var(--white);
+      margin-bottom: 16px;
+    }
 
+    .post-nav {
+      margin-top: 24px;
+      padding: 12px 0;
+      border-top: 1px solid var(--panel-border);
+      font-size: 0.78rem;
+      letter-spacing: 0.1em;
+    }
 
-.img-grid .img-item {
-  flex: 1 1 calc(50% - 8px);
-  min-width: 220px;
-  max-width: 100%;
-}
+    .breadcrumb {
+      font-size: 0.68rem;
+      letter-spacing: 0.12em;
+      color: var(--dim);
+      margin-bottom: 14px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .breadcrumb a, .breadcrumb a:visited {
+      color: var(--cyan);
+      text-decoration: none;
+    }
+    .breadcrumb a:hover { color: var(--gold); }
+    .breadcrumb span { color: var(--dim); }
+    .crumb-current { color: var(--white); }
 
-.img-grid .img-item img {
-  width: 100%;
-  height: auto;
-  max-height: none;
-  min-width: auto;
-  display: block;
-}
+    blockquote {
+      border-left: 4px solid var(--gold);
+      padding-left: 16px;
+      margin: 16px 0;
+    }
 
-.triple-grid {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 16px;
-  margin: 16px 0;
-}
+    .two-col, .three-col { column-gap: 2rem; }
+    @media (min-width: 1200px) { .two-col { column-count: 2; } }
+    @media (min-width: 1600px) { .three-col { column-count: 3; } }
 
-.triple-grid .img-item img {
-  width: 100%;
-  height: auto;
-  max-height: none;
-  display: block;
-}
+    /* MEDIA & IMAGE LAYOUTS */
+    .img-item {
+      margin: 0 0 16px 0;
+      max-width: 100%;
+    }
+    .img-item img {
+      width: auto;
+      max-width: 100%;
+      max-height: 700px;
+      display: block;
+      margin: 0;
+    }
+    .img-item.float-right {
+      float: right;
+      margin: 0 0 16px 20px;
+      max-width: 65%;
+    }
+    .img-item.float-left {
+      float: left;
+      margin: 0 20px 16px 0;
+      max-width: 65%;
+    }
+    .img-item.float-col {
+      width: clamp(200px, 50%, 600px);
+    }
+    .img-item.full-width {
+      max-width: 100%;
+      float: none;
+      clear: both;
+    }
+    .img-item.full-width img { width: 100%; }
 
-.img-item img {
-  width: auto;
-  max-width: 100%;
-  max-height: 700px;
-  display: block;
-  margin: 0;
-}
+    .img-item.big-fill {
+      overflow: hidden;
+      max-width: none;
+      margin: 0 0 16px 0;
+    }
+    .img-item.big-fill img {
+      width: 100%;
+      max-height: none;
+      height: auto;
+      margin: 0;
+    }
 
-@media (max-width: 700px) {
-  .float-wrap {
-    overflow: visible;
-  }
-  .img-item.float-right,
-  .img-item.float-left {
-    float: none;
-    max-width: 100%;
-    margin: 0 0 16px 0;
-  }
-  .img-item.float-col {
-    width: 100%;
-  }
-  .img-grid.stack {
-    flex-direction: column;
-    flex-wrap: nowrap;
-  }
-  .img-grid.stack .img-item {
-    flex: none;
-    max-width: 100%;
-    width: 100%;
-  }
-  .img-item img {
-    width: 100%;
-    max-height: none;
-  }
-}
-.img-item.full-width {
-  max-width: 100%;
-  float: none;
-  clear: both;
-}
+    .float-wrap {
+      overflow: hidden;
+      margin-bottom: 16px;
+    }
 
-.img-item.full-width img {
-  width: 100%;
-}
-blockquote {
-  border-left: 4px solid var(--gold);
-  padding-left: 16px;
-  margin: 16px 0;
-}
-@media (min-width: 801px) {
-  #live-dot-btn {
-    pointer-events: none;
-    cursor: default;
-  }
-}
-.info-block {
-  background: var(--panel);
-  border: 2px solid var(--panel-border);
-  border-radius: 10px;
-  border-left: 4px solid var(--cyan);
-  box-shadow:
-    inset 1px 1px 0 rgba(255,255,255,0.06),
-    0 4px 20px rgba(0,0,0,0.5);
-  padding: 10px;
-  font-size: 1.05rem;
-  line-height: 1.5;
-  color: var(--white);
-  margin-bottom: 16px;
-}
-.two-col {
-  column-gap: 2rem;
-}
-.three-col {
-  column-gap: 2rem;
-}
-@media (min-width: 1200px) {
-  .two-col { column-count: 2; }
-  }
-@media (min-width: 1600px) {
-  .three-col { column-count: 3; }
-}
-#lightbox {
-  position: fixed;
-  inset: 0;
-  z-index: 9999;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-#lightbox-overlay {
-  position: absolute;
-  inset: 0;
-  background: rgba(0,0,0,0.92);
-  cursor: zoom-out;
-}
-#lightbox-inner {
-  position: relative;
-  z-index: 1;
-  overflow: auto;
-  max-width: 95vw;
-  max-height: 95vh;
-  cursor: zoom-out;
-}
-#lightbox-img {
-  display: block;
-  width: 100%;
-  height: auto;
-  object-fit: contain;
-  border: 1px solid var(--panel-border);
-  transition: width 0.1s;
-}
-.img-grid.stack {
-  flex-direction: column;
-  flex-wrap: nowrap;
-  gap: 8px;
-  margin: 0;
-}
-.img-grid.stack .img-item {
-  flex: none;
-  max-width: 100%;
-  margin: 0;
-}
-.img-grid.stack .img-item img {
-  width: 100%;
-  margin: 0;
-}
+    .img-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 16px;
+      margin: 16px 0;
+    }
+    .img-grid .img-item {
+      flex: 1 1 calc(50% - 8px);
+      min-width: 220px;
+      max-width: 100%;
+    }
+    .img-grid .img-item img {
+      width: 100%;
+      height: auto;
+      max-height: none;
+      min-width: auto;
+      display: block;
+    }
 
-/* Big image: fills the space left of the floated column */
-.img-item.big-fill {
-  overflow: hidden;
-  max-width: none;
-  margin: 0 0 16px 0;
-}
-.img-item.big-fill img {
-  width: 100%;
-  max-height: none;
-  height: auto;
-  margin: 0;
-}
+    .img-grid.stack {
+      flex-direction: column;
+      flex-wrap: nowrap;
+      gap: 8px;
+      margin: 0;
+    }
+    .img-grid.stack .img-item {
+      flex: none;
+      max-width: 100%;
+      margin: 0;
+    }
+    .img-grid.stack .img-item img {
+      width: 100%;
+      margin: 0;
+    }
 
-.tiktok-float-right {
-  float: right;
-  width: min(400px, 100%);
-  margin: 0 0 16px 20px;
-}
+    .triple-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+      margin: 16px 0;
+    }
+    .triple-grid .img-item img {
+      width: 100%;
+      height: auto;
+      max-height: none;
+      display: block;
+    }
 
-.tiktok-float-left {
-  float: left;
-  width: min(400px, 100%);
-  margin: 0 20px 16px 0;
-}
+    @media (max-width: 700px) {
+      .float-wrap { overflow: visible; }
+      .img-item.float-right,
+      .img-item.float-left {
+        float: none;
+        max-width: 100%;
+        margin: 0 0 16px 0;
+      }
+      .img-item.float-col { width: 100%; }
+      .img-grid.stack .img-item { width: 100%; }
+      .img-item img {
+        width: 100%;
+        max-height: none;
+      }
+    }
 
-.tiktok {
-  width: min(400px, 100%);
-  margin: 16px auto;
-  clear: both;
-}
-
-.tiktok-float-right iframe,
-.tiktok-float-left iframe,
-.tiktok iframe {
-  display: block;
-  width: 100%;
-  height: auto;
-  aspect-ratio: 325 / 578;
-  border: 0;
-}
-@media (max-width: 1000px) {
-  .tiktok-float-right,
-  .tiktok-float-left {
-    float: none;
-    width: min(400px, 100%);
-    margin: 16px auto;
-  }
-}
-</style>
+    /* TIKTOK PLAYER V1 EMBEDS */
+    .tiktok,
+    .tiktok-float-left,
+    .tiktok-float-right {
+      width: min(400px, 100%);
+    }
+    .tiktok {
+      margin: 16px auto;
+      clear: both;
+    }
+    .tiktok-float-left {
+      float: left;
+      margin: 0 20px 16px 0;
+    }
+    .tiktok-float-right {
+      float: right;
+      margin: 0 0 16px 20px;
+    }
+    .tiktok iframe,
+    .tiktok-float-left iframe,
+    .tiktok-float-right iframe {
+      display: block;
+      width: 100%;
+      aspect-ratio: 325 / 578;
+      border: 0;
+    }
+    @media (max-width: 1000px) {
+      .tiktok-float-left,
+      .tiktok-float-right {
+        float: none;
+        margin: 16px auto;
+      }
+    }
+  </style>
 </head>
 <body>
-
-<div id="bg"></div>
 
 <div id="topbar">
   <button id="hamburger" aria-label="Menu">
@@ -686,26 +581,26 @@ blockquote {
 
 <nav id="sidenav">
   <div class="nav-header">// Navigation</div>
-<div class="nav-links">
+  <div class="nav-links">
     <a class:list={["nav-link", { active: currentPath === "/" }]} href="/">
       <span class="icon">&#127968;</span> Home
     </a>
     <a class:list={["nav-link", { active: currentPath === "/about" }]} href="/about">
       <span class="icon">&#9432;</span> About
     </a>
-	 <a class:list={["nav-link", { active: currentPath.startsWith("/blog") }]} href="/blog">
+    <a class:list={["nav-link", { active: currentPath.startsWith("/blog") }]} href="/blog">
       <span class="icon">&#9997;</span> Blog
     </a>
-	<a class:list={["nav-link", { active: currentPath === "/sonic-stew" }]} href="/sonic-stew">
+    <a class:list={["nav-link", { active: currentPath === "/sonic-stew" }]} href="/sonic-stew">
       <span class="icon">🎙️</span> Sonic Stew
     </a>
-	 <a class:list={["nav-link", { active: currentPath.startsWith("/photospheres") }]} href="/photospheres">
+    <a class:list={["nav-link", { active: currentPath.startsWith("/photospheres") }]} href="/photospheres">
       <span class="icon">🌐</span> Photospheres
     </a>
-	<a class:list={["nav-link", { active: currentPath.startsWith("/gallery") }]} href="/gallery">
+    <a class:list={["nav-link", { active: currentPath.startsWith("/gallery") }]} href="/gallery">
       <span class="icon">&#128247;</span> Projects
     </a>
-	<a class:list={["nav-link", { active: currentPath === "/solution" }]} href="/solution">
+    <a class:list={["nav-link", { active: currentPath === "/solution" }]} href="/solution">
       <span class="icon">✝️</span> The Solution
     </a>
     <a class:list={["nav-link", { active: currentPath === "/guestbook" }]} href="/guestbook">
@@ -716,7 +611,7 @@ blockquote {
     </a>
   </div>
   <div class="nav-footer">
-    // VISITORS<br>
+    // VISITORS<br />
     <div class="hit-counter">
       <span class="hit-digit">4</span>
       <span class="hit-digit">2</span>
@@ -724,10 +619,10 @@ blockquote {
       <span class="hit-digit">6</span>
       <span class="hit-digit">9</span>
     </div>
-    <br>
-    // EST. MMXXVI 
-	<br>
-	© 2026 Gaysex Solutions. All rights reserved.
+    <br />
+    // EST. MMXXVI
+    <br />
+    © 2026 Gaysex Solutions. All rights reserved.
   </div>
 </nav>
 
@@ -741,174 +636,157 @@ blockquote {
   <slot />
 </main>
 
-<script>
-function toggleNav() {
-    document.getElementById('sidenav').classList.toggle('open');
-    document.getElementById('nav-overlay').classList.toggle('show');
-  }
-
-  document.getElementById('hamburger').addEventListener('click', toggleNav);
-  document.getElementById('nav-overlay').addEventListener('click', toggleNav);
-  document.getElementById('live-dot-btn').addEventListener('click', toggleNav);
-  
-  // Set APOD background on pages that expose window.apodImageUrl
-  window.addEventListener('load', () => {
-    if (window.apodImageUrl) {
-      document.getElementById('bg').style.backgroundImage = `url('${window.apodImageUrl}')`;
-    }
-  });
-</script>
 <button id="scroll-top" aria-label="Scroll to top">▲ TOP</button>
 
-<script>
-  const btn = document.getElementById('scroll-top');
-  window.addEventListener('scroll', () => {
-    if (window.scrollY > 1200) {
-      btn.classList.add('visible');
-    } else {
-      btn.classList.remove('visible');
-    }
-  });
-  btn.addEventListener('click', () => {
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-  });
-</script>
 <div id="lightbox" style="display:none;">
   <div id="lightbox-overlay"></div>
   <div id="lightbox-inner">
     <img id="lightbox-img" src="" alt="" />
   </div>
 </div>
-	<script>
-	(function() {
-	  if (window.location.pathname === '/blog') return;
-	  if (window.location.pathname === '/solution') return;
-	  if (window.location.pathname === '/gallery') return;
-	  if (window.location.pathname.startsWith('/photospheres')) return;
-	  //
-	  const lb = document.getElementById('lightbox');
-	  const lbImg = document.getElementById('lightbox-img');
-	  const lbInner = document.getElementById('lightbox-inner');
-	  let scale = 1;
 
-	  function openLightbox(src, alt) {
-		scale = 1;
-		lbImg.style.transform = 'scale(1)';
-		lbImg.src = src;
-		lbImg.alt = alt || '';
-		lb.style.display = 'flex';
-		document.body.style.overflow = 'hidden';
-		lbImg.style.width = '100%';
-	  }
-
-	  function closeLightbox() {
-		lb.style.display = 'none';
-		document.body.style.overflow = '';
-		lbImg.src = '';
-	  }
-
-	  // Attach click to all images EXCEPT photospheres and nav
-	  document.querySelectorAll('img:not(#sidenav img):not(.apod-media)').forEach(img => {
-		if (img.closest('#sidenav') || img.closest('.photosphere-viewer')) return;
-		img.style.cursor = 'zoom-in';
-		img.addEventListener('click', () => openLightbox(img.src, img.alt));
-	  });
-
-	  document.getElementById('lightbox-overlay').addEventListener('click', closeLightbox);
-	  document.getElementById('lightbox-inner').addEventListener('click', closeLightbox);
-
-	  document.addEventListener('keydown', e => {
-		if (e.key === 'Escape') closeLightbox();
-	  });
-
-	  // Scroll to zoom
-		lbInner.addEventListener('wheel', e => {
-		  e.preventDefault();
-		  scale = Math.min(8, Math.max(1, scale - e.deltaY * 0.002));
-		  lbImg.style.width = (Math.max(window.innerWidth * 0.95, lbImg.naturalWidth) * scale) + 'px';
-		}, { passive: false });
-
-		let lastDist = 0;
-		lbInner.addEventListener('touchstart', e => {
-		  if (e.touches.length === 2) {
-			lastDist = Math.hypot(
-			  e.touches[0].clientX - e.touches[1].clientX,
-			  e.touches[0].clientY - e.touches[1].clientY
-			);
-		  }
-		});
-		lbInner.addEventListener('touchmove', e => {
-		  if (e.touches.length === 2) {
-			e.preventDefault();
-			const dist = Math.hypot(
-			  e.touches[0].clientX - e.touches[1].clientX,
-			  e.touches[0].clientY - e.touches[1].clientY
-			);
-			scale = Math.min(8, Math.max(1, scale * (dist / lastDist)));
-			lbImg.style.width = (Math.max(window.innerWidth * 0.95, lbImg.naturalWidth) * scale) + 'px';
-			lastDist = dist;
-		  }
-		}, { passive: false });	
-		})();
-	</script>
-	<script is:inline>
-	(function () {
-		const PROD = ['gaysex.solutions', 'www.gaysex.solutions'];
-		if (!PROD.includes(location.hostname)) return;
-		if (localStorage.getItem('no-analytics')) return;
-
-	  const viewId = crypto.randomUUID();
-	  const nav = performance.getEntriesByType('navigation')[0];
-
-	  fetch('/api/view', {
-		method: 'POST',
-		headers: { 'Content-Type': 'application/json' },
-		keepalive: true,
-		body: JSON.stringify({
-		  phase: 'view',
-		  view_id: viewId,
-		  path: location.pathname,
-		  page_title: document.title,
-		  screen_w: screen.width,
-		  screen_h: screen.height,
-		  viewport_w: innerWidth,
-		  viewport_h: innerHeight,
-		  load_ms: Math.round((nav && nav.duration) || performance.now())
-		})
-	  }).catch(() => {});
-
-	  const start = Date.now();
-	  let maxScroll = 0;
-	  addEventListener('scroll', function () {
-		const h = document.documentElement.scrollHeight - innerHeight;
-		if (h > 0) maxScroll = Math.max(maxScroll, Math.round((scrollY / h) * 100));
-	  }, { passive: true });
-
-	  let sent = false;
-	  function sendLeave() {
-		if (sent) return;
-		sent = true;
-		navigator.sendBeacon('/api/view', new Blob([JSON.stringify({
-		  phase: 'leave',
-		  view_id: viewId,
-		  duration_ms: Date.now() - start,
-		  max_scroll_pct: maxScroll
-		})], { type: 'application/json' }));
-	  }
-	  addEventListener('visibilitychange', function () {
-		if (document.visibilityState === 'hidden') sendLeave();
-	  });
-	  addEventListener('pagehide', sendLeave);
-	})();
-	</script>
-	<script is:inline>
-  
-  if (document.querySelector('.tiktok-embed')) {
-    const script = document.createElement('script');
-    script.src = 'https://www.tiktok.com/embed.js';
-    script.async = true;
-    document.body.appendChild(script);
+<script>
+  // Navigation drawer
+  function toggleNav() {
+    document.getElementById('sidenav')?.classList.toggle('open');
+    document.getElementById('nav-overlay')?.classList.toggle('show');
   }
+  document.getElementById('hamburger')?.addEventListener('click', toggleNav);
+  document.getElementById('nav-overlay')?.addEventListener('click', toggleNav);
+  document.getElementById('live-dot-btn')?.addEventListener('click', toggleNav);
+
+  // Scroll-to-top button
+  const scrollBtn = document.getElementById('scroll-top');
+  if (scrollBtn) {
+    window.addEventListener('scroll', () => {
+      scrollBtn.classList.toggle('visible', window.scrollY > 1200);
+    }, { passive: true });
+    scrollBtn.addEventListener('click', () => {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+  }
+
+  // Lightbox
+  (() => {
+    const path = window.location.pathname.replace(/\/$/, '') || '/';
+    if (['/blog', '/solution', '/gallery'].includes(path) || path.startsWith('/photospheres')) return;
+
+    const lb = document.getElementById('lightbox');
+    const lbImg = document.getElementById('lightbox-img') as HTMLImageElement | null;
+    const lbInner = document.getElementById('lightbox-inner');
+    if (!lb || !lbImg || !lbInner) return;
+
+    let scale = 1;
+
+    function openLightbox(src: string, alt: string) {
+      scale = 1;
+      lbImg!.style.transform = 'scale(1)';
+      lbImg!.src = src;
+      lbImg!.alt = alt || '';
+      lb!.style.display = 'flex';
+      document.body.style.overflow = 'hidden';
+      lbImg!.style.width = '100%';
+    }
+
+    function closeLightbox() {
+      lb!.style.display = 'none';
+      document.body.style.overflow = '';
+      lbImg!.src = '';
+    }
+
+    document
+      .querySelectorAll<HTMLImageElement>('img:not(#sidenav img):not(#lightbox-img)')
+      .forEach((img) => {
+        if (img.closest('#sidenav') || img.closest('.photosphere-viewer')) return;
+        img.style.cursor = 'zoom-in';
+        img.addEventListener('click', () => openLightbox(img.src, img.alt));
+      });
+
+    document.getElementById('lightbox-overlay')?.addEventListener('click', closeLightbox);
+    lbInner.addEventListener('click', closeLightbox);
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') closeLightbox();
+    });
+
+    lbInner.addEventListener('wheel', (e) => {
+      e.preventDefault();
+      scale = Math.min(8, Math.max(1, scale - e.deltaY * 0.002));
+      lbImg.style.width = `${Math.max(window.innerWidth * 0.95, lbImg.naturalWidth) * scale}px`;
+    }, { passive: false });
+
+    let lastDist = 0;
+    lbInner.addEventListener('touchstart', (e) => {
+      if (e.touches.length === 2) {
+        lastDist = Math.hypot(
+          e.touches[0].clientX - e.touches[1].clientX,
+          e.touches[0].clientY - e.touches[1].clientY
+        );
+      }
+    });
+    lbInner.addEventListener('touchmove', (e) => {
+      if (e.touches.length === 2 && lastDist > 0) {
+        e.preventDefault();
+        const dist = Math.hypot(
+          e.touches[0].clientX - e.touches[1].clientX,
+          e.touches[0].clientY - e.touches[1].clientY
+        );
+        scale = Math.min(8, Math.max(1, scale * (dist / lastDist)));
+        lbImg.style.width = `${Math.max(window.innerWidth * 0.95, lbImg.naturalWidth) * scale}px`;
+        lastDist = dist;
+      }
+    }, { passive: false });
+  })();
+</script>
+
+<script is:inline>
+  (function () {
+    const PROD = ['gaysex.solutions', 'www.gaysex.solutions'];
+    if (!PROD.includes(location.hostname)) return;
+    if (localStorage.getItem('no-analytics')) return;
+
+    const viewId = crypto.randomUUID();
+    const nav = performance.getEntriesByType('navigation')[0];
+
+    fetch('/api/view', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      keepalive: true,
+      body: JSON.stringify({
+        phase: 'view',
+        view_id: viewId,
+        path: location.pathname,
+        page_title: document.title,
+        screen_w: screen.width,
+        screen_h: screen.height,
+        viewport_w: innerWidth,
+        viewport_h: innerHeight,
+        load_ms: Math.round((nav && nav.duration) || performance.now())
+      })
+    }).catch(() => {});
+
+    const start = Date.now();
+    let maxScroll = 0;
+    addEventListener('scroll', function () {
+      const h = document.documentElement.scrollHeight - innerHeight;
+      if (h > 0) maxScroll = Math.max(maxScroll, Math.round((scrollY / h) * 100));
+    }, { passive: true });
+
+    let sent = false;
+    function sendLeave() {
+      if (sent) return;
+      sent = true;
+      navigator.sendBeacon('/api/view', new Blob([JSON.stringify({
+        phase: 'leave',
+        view_id: viewId,
+        duration_ms: Date.now() - start,
+        max_scroll_pct: maxScroll
+      })], { type: 'application/json' }));
+    }
+    addEventListener('visibilitychange', function () {
+      if (document.visibilityState === 'hidden') sendLeave();
+    });
+    addEventListener('pagehide', sendLeave);
+  })();
 </script>
 </body>
 </html>
