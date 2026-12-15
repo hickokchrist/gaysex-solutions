@@ -130,7 +130,7 @@ src/
     imageCaptions.js
 .gitignore
 astro.config.mjs
-netlify.toml.txt
+netlify.toml
 package.json
 README.md
 tsconfig.json
@@ -138,194 +138,6 @@ tsconfig.json
 
 <files>
 This section contains the contents of the repository's files.
-
-<file path="tsconfig.json">
-{
-  "extends": "astro/tsconfigs/strict",
-  "include": [".astro/types.d.ts", "**/*"],
-  "exclude": ["dist"]
-}
-</file>
-
-<file path="src/components/Photospheres.astro">
----
-// PhotosphereViewer.astro
-// Renders an interactive equirectangular photosphere using Three.js.
-// Props:
-//   imageUrl  — full URL to the equirectangular image (from Cloudinary or any CDN)
-//   title     — used for the aria-label
-interface Props {
-  imageUrl: string;
-  title?: string;
-}
-const { imageUrl, title = 'Photosphere' } = Astro.props;
----
-
-<div class="psv-shell" aria-label={`Interactive photosphere: ${title}`}>
-  <canvas class="psv-canvas" tabindex="0"></canvas>
-  <div class="psv-hint">
-    <span>drag to look</span>
-    <span class="sep">·</span>
-    <span>scroll to zoom</span>
-  </div>
-  <div class="psv-coords" aria-live="polite"></div>
-</div>
-
-<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js" is:inline></script>
-
-<script define:vars={{ imageUrl }}>
-(function () {
-  // Find the nearest shell (handles multiple viewers on one page)
-  const scripts = document.querySelectorAll('script');
-  const thisScript = scripts[scripts.length - 1];
-  // Walk up to find the shell sibling
-  const shell = document.querySelector('.psv-shell:not([data-init])');
-  if (!shell) return;
-  shell.setAttribute('data-init', 'true');
-
-  const canvas  = shell.querySelector('.psv-canvas');
-  const coords  = shell.querySelector('.psv-coords');
-
-  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-
-  const scene  = new THREE.Scene();
-  const camera = new THREE.PerspectiveCamera(75, 1, 0.1, 1000);
-  camera.position.set(0, 0, 0.001);
-
-  const geo = new THREE.SphereGeometry(500, 60, 40);
-  geo.scale(-1, 1, 1);
-  const mat = new THREE.MeshBasicMaterial();
-  scene.add(new THREE.Mesh(geo, mat));
-
-  // Load texture
-  new THREE.TextureLoader().load(imageUrl, tex => {
-    tex.minFilter = THREE.LinearFilter;
-    mat.map = tex;
-    mat.needsUpdate = true;
-  });
-
-  let lon = 180, lat = 0, fov = 80;
-  const clampLat = v => Math.max(-85, Math.min(85, v));
-
-  function resize() {
-    const w = shell.clientWidth;
-    const h = shell.clientHeight;
-    if (canvas.width !== w || canvas.height !== h) {
-      renderer.setSize(w, h, false);
-      camera.aspect = w / h;
-      camera.updateProjectionMatrix();
-    }
-  }
-
-  function tick() {
-    resize();
-    const phi   = THREE.MathUtils.degToRad(90 - lat);
-    const theta = THREE.MathUtils.degToRad(lon);
-    camera.lookAt(
-      500 * Math.sin(phi) * Math.cos(theta),
-      500 * Math.cos(phi),
-      500 * Math.sin(phi) * Math.sin(theta)
-    );
-    camera.fov = fov;
-    camera.updateProjectionMatrix();
-    renderer.render(scene, camera);
-    coords.textContent = `${lon.toFixed(1)}° / ${lat.toFixed(1)}°`;
-    requestAnimationFrame(tick);
-  }
-  tick();
-
-  // Mouse drag
-  let dragging = false, lx = 0, ly = 0;
-  canvas.addEventListener('mousedown', e => { dragging = true; lx = e.clientX; ly = e.clientY; canvas.style.cursor = 'grabbing'; });
-  window.addEventListener('mousemove', e => {
-    if (!dragging) return;
-    lon  -= (e.clientX - lx) * 0.25;
-    lat   = clampLat(lat + (e.clientY - ly) * 0.25);
-    lx = e.clientX; ly = e.clientY;
-  });
-  window.addEventListener('mouseup', () => { dragging = false; canvas.style.cursor = 'grab'; });
-
-  // Touch
-  let ltx = 0, lty = 0;
-  canvas.addEventListener('touchstart', e => { e.preventDefault(); ltx = e.touches[0].clientX; lty = e.touches[0].clientY; }, { passive: false });
-  canvas.addEventListener('touchmove',  e => {
-    e.preventDefault();
-    lon  -= (e.touches[0].clientX - ltx) * 0.3;
-    lat   = clampLat(lat + (e.touches[0].clientY - lty) * 0.3);
-    ltx = e.touches[0].clientX; lty = e.touches[0].clientY;
-  }, { passive: false });
-
-  // Scroll zoom
-  canvas.addEventListener('wheel', e => {
-    e.preventDefault();
-    fov = Math.max(30, Math.min(110, fov + e.deltaY * 0.05));
-  }, { passive: false });
-
-  // Keyboard
-  canvas.addEventListener('keydown', e => {
-    const s = 3;
-    if (e.key === 'ArrowLeft')  lon += s;
-    if (e.key === 'ArrowRight') lon -= s;
-    if (e.key === 'ArrowUp')    lat  = clampLat(lat - s);
-    if (e.key === 'ArrowDown')  lat  = clampLat(lat + s);
-  });
-
-  window.addEventListener('resize', resize);
-})();
-</script>
-
-<style>
-  .psv-shell {
-    position: relative;
-    width: 100%;
-    aspect-ratio: 16 / 9;
-    background: #0a0a0a;
-    border-radius: inherit;
-    overflow: hidden;
-  }
-
-  .psv-canvas {
-    display: block;
-    width: 100%;
-    height: 100%;
-    cursor: grab;
-    outline: none;
-  }
-
-  .psv-hint {
-    position: absolute;
-    bottom: 14px;
-    left: 50%;
-    transform: translateX(-50%);
-    display: flex;
-    gap: 8px;
-    align-items: center;
-    font-family: 'DM Mono', 'Courier New', monospace;
-    font-size: 11px;
-    letter-spacing: 0.08em;
-    color: rgba(255,255,255,0.35);
-    pointer-events: none;
-    white-space: nowrap;
-    opacity: 1;
-    transition: opacity 1s ease 3s; /* fades after 3s on the viewer page */
-  }
-  .psv-shell:hover .psv-hint { opacity: 0; }
-
-  .psv-hint .sep { opacity: 0.3; }
-
-  .psv-coords {
-    position: absolute;
-    top: 12px;
-    right: 14px;
-    font-family: 'DM Mono', 'Courier New', monospace;
-    font-size: 10px;
-    letter-spacing: 0.1em;
-    color: rgba(255,255,255,0.2);
-    pointer-events: none;
-  }
-</style>
-</file>
 
 <file path="src/content/photospheres/14high2017.md">
 ---
@@ -408,39 +220,12 @@ cloudinaryId: "Bldg1Ctyd_xlvtas"
 ---
 </file>
 
-<file path="src/content/photospheres/BW-MainStage.md">
----
-title: "Queen's Valley"
-location: "Quincy, WA"
-date: 2026-06-28
-cloudinaryId: "BW2026QV"
----
-</file>
-
 <file path="src/content/photospheres/caesars2025.md">
 ---
 title: "Caesar's Palace Pool"
 location: "Las Vegas, NV"
 date: 2025-09-03
 cloudinaryId: "caesars2025_qr4dtx"
----
-</file>
-
-<file path="src/content/photospheres/camping2014.md">
----
-title: "Camping by the River"
-location: "Near Tiller, Oregon"
-date: 2014-07-07
-cloudinaryId: "camping2014_f2zsec"
----
-</file>
-
-<file path="src/content/photospheres/Campsphere.md">
----
-title: "Camping"
-location: "Quincy, WA"
-date: 2026-06-27
-cloudinaryId: "campsphereeeee_wm_mwghog"
 ---
 </file>
 
@@ -468,24 +253,6 @@ title: "Washington, DC"
 location: "Washington, District of Columbia"
 date: 2016-06-16
 cloudinaryId: "DC2016_rarg76"
----
-</file>
-
-<file path="src/content/photospheres/downtowndisney.md">
----
-title: "Downtown Disney"
-location: "Anaheim, California"
-date: 2019-05-17
-cloudinaryId: "ddis2019_xthb9f"
----
-</file>
-
-<file path="src/content/photospheres/evergreen2017.md">
----
-title: "Evergreen Aviation & Space Museum"
-location: "McMinnville, Oregon"
-date: 2017-06-20
-cloudinaryId: "evergreen2017_ryxrpk"
 ---
 </file>
 
@@ -543,15 +310,6 @@ cloudinaryId: "intrepid2016_cfw53k"
 ---
 </file>
 
-<file path="src/content/photospheres/July11CapHill.md">
----
-title: "Cap Hill"
-location: "East Olive Way and Summit Ave E; Seattle, WA"
-date: 2026-07-11
-cloudinaryId: "July11Seattle_nf9eno"
----
-</file>
-
 <file path="src/content/photospheres/lccpinksky.md">
 ---
 title: "Lane Community College"
@@ -579,30 +337,12 @@ cloudinaryId: "leavenworth2026_dqwpb7"
 ---
 </file>
 
-<file path="src/content/photospheres/Leverich2026march.md">
----
-title: "Leverich Park"
-location: "Portland, Oregon"
-date: 2026-03-22
-cloudinaryId: "leverichg2kpnl"
----
-</file>
-
 <file path="src/content/photospheres/luxor2025.md">
 ---
 title: "The Luxor lobby"
 location: "Las Vegas, Nevada"
 date: 2025-09-03
 cloudinaryId: "luxor2025_afgorx"
----
-</file>
-
-<file path="src/content/photospheres/mainst-vancouver-2026.md">
----
-title: "Main Street Construction"
-location: "Vancouver, WA"
-date: 2026-08-30
-cloudinaryId: "mainst-vancouver-2026_wm_ckn2wo"
 ---
 </file>
 
@@ -642,21 +382,173 @@ cloudinaryId: "met2016-3_axhguf"
 ---
 </file>
 
-<file path="src/content/photospheres/met2016-99.md">
----
-title: "The Met"
-location: "New York City, NY"
-date: 2016-12-16
-cloudinaryId: "met2016-99_qnriu2"
----
-</file>
-
 <file path="src/content/photospheres/met2016.md">
 ---
 title: "The Met"
 location: "New York, New York"
 date: 2016-06-14
 cloudinaryId: "met2016-2_ly4unr"
+---
+</file>
+
+<file path="src/content/photospheres/strip2025.md">
+---
+title: "Bellagio"
+location: "Paradise, Nevada"
+date: 2025-08-31
+cloudinaryId: "strip2025_f2nmlc"
+---
+</file>
+
+<file path="src/content/photospheres/stripexcalibur.md">
+---
+title: "Excalibur Casino"
+location: "Paradise, Nevada"
+date: 2025-09-03
+cloudinaryId: "stripexcalibur2025_buvdou"
+---
+</file>
+
+<file path="src/content/photospheres/tillamookairmuseum2025.md">
+---
+title: "Tillamook Air Museum"
+location: "Tillamook County, Oregon"
+date: 2025-07-20
+cloudinaryId: "tillamookairmuseum2025_loh9nc"
+---
+</file>
+
+<file path="src/content/photospheres/willamette2018.md">
+---
+title: "UO Willamette Hall"
+location: "Eugene, Oregon"
+date: 2018-05-21
+cloudinaryId: "willamettehall2018_f8yzh1"
+---
+</file>
+
+<file path="tsconfig.json">
+{
+  "extends": "astro/tsconfigs/strict",
+  "include": [".astro/types.d.ts", "**/*"],
+  "exclude": ["dist"]
+}
+</file>
+
+<file path="src/content/photospheres/bellevue-bg-1.md">
+---
+title: "Bellevue Botanical Garden"
+location: "Bellevue, Washington"
+date: 2025-09-20
+cloudinaryId: "bellevuebg2025-2_usctk9"
+---
+</file>
+
+<file path="src/content/photospheres/bellevue-bg-2.md">
+---
+title: "Bellevue Botanical Garden"
+location: "Bellevue, Washington"
+date: 2025-09-20
+cloudinaryId: "bellevuebg2025-1_fuoqb0"
+---
+</file>
+
+<file path="src/content/photospheres/bellevue-bg-3.md">
+---
+title: "Bellevue Botanical Garden"
+location: "Bellevue, Washington"
+date: 2025-09-20
+cloudinaryId: "bellevuebg2025-3_lrh6p9"
+---
+</file>
+
+<file path="src/content/photospheres/bellevue-bg-4.md">
+---
+title: "Bellevue Botanical Garden"
+location: "Bellevue, Washington"
+date: 2025-09-20
+cloudinaryId: "bellevuebg2025-4_wmugpg"
+---
+</file>
+
+<file path="src/content/photospheres/BW-MainStage.md">
+---
+title: "Queen's Valley"
+location: "Quincy, WA"
+date: 2026-06-28
+cloudinaryId: "BW2026QV"
+---
+</file>
+
+<file path="src/content/photospheres/camping2014.md">
+---
+title: "Camping by the River"
+location: "Near Tiller, Oregon"
+date: 2014-07-07
+cloudinaryId: "camping2014_f2zsec"
+---
+</file>
+
+<file path="src/content/photospheres/Campsphere.md">
+---
+title: "Camping"
+location: "Quincy, WA"
+date: 2026-06-27
+cloudinaryId: "campsphereeeee_wm_mwghog"
+---
+</file>
+
+<file path="src/content/photospheres/downtowndisney.md">
+---
+title: "Downtown Disney"
+location: "Anaheim, California"
+date: 2019-05-17
+cloudinaryId: "ddis2019_xthb9f"
+---
+</file>
+
+<file path="src/content/photospheres/evergreen2017.md">
+---
+title: "Evergreen Aviation & Space Museum"
+location: "McMinnville, Oregon"
+date: 2017-06-20
+cloudinaryId: "evergreen2017_ryxrpk"
+---
+</file>
+
+<file path="src/content/photospheres/July11CapHill.md">
+---
+title: "Cap Hill"
+location: "East Olive Way and Summit Ave E; Seattle, WA"
+date: 2026-07-11
+cloudinaryId: "July11Seattle_nf9eno"
+---
+</file>
+
+<file path="src/content/photospheres/Leverich2026march.md">
+---
+title: "Leverich Park"
+location: "Portland, Oregon"
+date: 2026-03-22
+cloudinaryId: "leverichg2kpnl"
+---
+</file>
+
+<file path="src/content/photospheres/mainst-vancouver-2026.md">
+---
+title: "Main Street Construction"
+location: "Vancouver, WA"
+date: 2026-08-30
+cloudinaryId: "mainst-vancouver-2026_wm_ckn2wo"
+---
+</file>
+
+<file path="src/content/photospheres/met2016-99.md">
+---
+title: "The Met"
+location: "New York City, NY"
+date: 2016-12-16
+cloudinaryId: "met2016-99_qnriu2"
 ---
 </file>
 
@@ -705,6 +597,15 @@ cloudinaryId: "pinemountain2018_hra6jq"
 ---
 </file>
 
+<file path="src/content/photospheres/pisgah.md">
+---
+title: "Mt. Pisgah"
+location: "Eugene, OR"
+date: 2015-04-04
+cloudinaryId: "pisgah2015_qrmger"
+---
+</file>
+
 <file path="src/content/photospheres/rockaway2017.md">
 ---
 title: "Rockaway Beach"
@@ -732,33 +633,6 @@ cloudinaryId: "spencers2015_m6tzcl"
 ---
 </file>
 
-<file path="src/content/photospheres/strip2025.md">
----
-title: "Bellagio"
-location: "Paradise, Nevada"
-date: 2025-08-31
-cloudinaryId: "strip2025_f2nmlc"
----
-</file>
-
-<file path="src/content/photospheres/stripexcalibur.md">
----
-title: "Excalibur Casino"
-location: "Paradise, Nevada"
-date: 2025-09-03
-cloudinaryId: "stripexcalibur2025_buvdou"
----
-</file>
-
-<file path="src/content/photospheres/tillamookairmuseum2025.md">
----
-title: "Tillamook Air Museum"
-location: "Tillamook County, Oregon"
-date: 2025-07-20
-cloudinaryId: "tillamookairmuseum2025_loh9nc"
----
-</file>
-
 <file path="src/content/photospheres/tlc.md">
 ---
 title: "TRiO Learning Center"
@@ -774,15 +648,6 @@ title: "University of SNOWregon"
 location: "Eugene, Oregon"
 date: 2017-01-07
 cloudinaryId: "usnoregon2017_ouyajz"
----
-</file>
-
-<file path="src/content/photospheres/willamette2018.md">
----
-title: "UO Willamette Hall"
-location: "Eugene, Oregon"
-date: 2018-05-21
-cloudinaryId: "willamettehall2018_f8yzh1"
 ---
 </file>
 
@@ -831,87 +696,6 @@ const photospheres = defineCollection({
 export const collections = { blog, gallery, photospheres };
 </file>
 
-<file path="src/pages/api/view.ts">
-import type { APIRoute } from 'astro';
-
-export const prerender = false;
-
-const SUPABASE_URL = import.meta.env.SUPABASE_URL ?? process.env.SUPABASE_URL;
-const SERVICE_KEY  = import.meta.env.SUPABASE_SERVICE_ROLE_KEY ?? process.env.SUPABASE_SERVICE_ROLE_KEY;
-
-const BOT  = /bot|crawl|spider|slurp|headless|preview|lighthouse|monitor|facebookexternalhit/i;
-const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-
-const str = (v: unknown, max: number) =>
-  typeof v === 'string' && v.length ? v.slice(0, max) : null;
-const int = (v: unknown, max = 100000) =>
-  typeof v === 'number' && isFinite(v) ? Math.min(Math.max(Math.round(v), 0), max) : null;
-
-function country(request: Request) {
-  const raw = request.headers.get('x-nf-geo');
-  if (!raw) return null;
-  try {
-    return JSON.parse(Buffer.from(raw, 'base64').toString('utf8'))?.country?.code ?? null;
-  } catch { return null; }
-}
-
-export const POST: APIRoute = async ({ request }) => {
-  console.log('env check:', !!SUPABASE_URL, !!SERVICE_KEY);	
-  if (!SUPABASE_URL || !SERVICE_KEY) return new Response(null, { status: 500 });
-
-  let body: any;
-  try { body = await request.json(); } catch { return new Response(null, { status: 400 }); }
-  if (!UUID.test(body?.view_id ?? '')) return new Response(null, { status: 400 });
-
-  const headers = {
-    apikey: SERVICE_KEY,
-    Authorization: `Bearer ${SERVICE_KEY}`,
-    'Content-Type': 'application/json',
-    Prefer: 'return=minimal'
-  };
-
-  // --- second send: engagement data, fired as the visitor leaves ---
-  if (body.phase === 'leave') {
-    const cutoff = new Date(Date.now() - 6 * 3600 * 1000).toISOString();
-    const res = await fetch(
-      `${SUPABASE_URL}/rest/v1/page_views` +
-      `?view_id=eq.${body.view_id}&occurred_at=gte.${cutoff}`,
-      {
-        method: 'PATCH',
-        headers,
-        body: JSON.stringify({
-          duration_ms:    int(body.duration_ms, 86_400_000),
-          max_scroll_pct: int(body.max_scroll_pct, 100)
-        })
-      }
-    );
-    return new Response(null, { status: res.ok ? 204 : 500 });
-  }
-
-  // --- first send: the page view itself ---
-  const row = {
-    view_id:    body.view_id,
-    path:       str(body.path, 512) ?? '/',
-    page_title: str(body.page_title, 300),
-    country:    country(request),
-    screen_w:   int(body.screen_w),
-    screen_h:   int(body.screen_h),
-    viewport_w: int(body.viewport_w),
-    viewport_h: int(body.viewport_h),
-    load_ms:    int(body.load_ms, 600000),
-    is_bot:     BOT.test(request.headers.get('user-agent') ?? '')
-  };
-
-  const res = await fetch(`${SUPABASE_URL}/rest/v1/page_views`, {
-    method: 'POST',
-    headers,
-    body: JSON.stringify(row)
-  });
-
-  return new Response(null, { status: res.ok ? 204 : 500 });
-};
-</file>
-
 <file path="src/pages/floptropica.astro">
 ---
 import Base from '../layouts/Base.astro';
@@ -929,241 +713,6 @@ My Floptok:
 <blockquote class="tiktok-embed" cite="https://www.tiktok.com/@bulbouscorm/video/7298040892974271787" data-video-id="7298040892974271787" style="max-width: 605px;min-width: 325px;" > <section> <a target="_blank" title="@bulbouscorm" href="https://www.tiktok.com/@bulbouscorm?refer=embed">@bulbouscorm</a> <a title="jiafei" target="_blank" href="https://www.tiktok.com/tag/jiafei?refer=embed">#jiafei</a> <a title="jiafeiproducts" target="_blank" href="https://www.tiktok.com/tag/jiafeiproducts?refer=embed">#jiafeiproducts</a> <a title="jiafeifamily" target="_blank" href="https://www.tiktok.com/tag/jiafeifamily?refer=embed">#jiafeifamily</a> <a title="potaxie" target="_blank" href="https://www.tiktok.com/tag/potaxie?refer=embed">#potaxie</a> <a title="potaxies" target="_blank" href="https://www.tiktok.com/tag/potaxies?refer=embed">#potaxies</a> <a title="potaxies🥑👄🥑" target="_blank" href="https://www.tiktok.com/tag/potaxies%F0%9F%A5%91%F0%9F%91%84%F0%9F%A5%91?refer=embed">#potaxies🥑👄🥑</a> <a title="🥑👄🥑" target="_blank" href="https://www.tiktok.com/tag/%F0%9F%A5%91%F0%9F%91%84%F0%9F%A5%91?refer=embed">#🥑👄🥑</a>  <a title="🥑👄🥑potaxie" target="_blank" href="https://www.tiktok.com/tag/%F0%9F%A5%91%F0%9F%91%84%F0%9F%A5%91potaxie?refer=embed">#🥑👄🥑potaxie</a> <a title="flop" target="_blank" href="https://www.tiktok.com/tag/flop?refer=embed">#flop</a>  <a title="floptropica" target="_blank" href="https://www.tiktok.com/tag/floptropica?refer=embed">#floptropica</a> <a title="floptok" target="_blank" href="https://www.tiktok.com/tag/floptok?refer=embed">#floptok</a> <a title="floptropican" target="_blank" href="https://www.tiktok.com/tag/floptropican?refer=embed">#floptropican</a> <a title="floptropicacitizen" target="_blank" href="https://www.tiktok.com/tag/floptropicacitizen?refer=embed">#floptropicacitizen</a> <a target="_blank" title="♬ original sound" href="https://www.tiktok.com/music/original-sound-7043097602476329729?refer=embed">♬ original sound</a> </section> </blockquote> <script async src="https://www.tiktok.com/embed.js"></script>
 
 </Base>
-</file>
-
-<file path="src/pages/guestbook.astro">
----
-import Base from '../layouts/Base.astro';
-const supabaseUrl = import.meta.env.PUBLIC_SUPABASE_URL;
-const supabaseKey = import.meta.env.PUBLIC_SUPABASE_ANON_KEY;
----
-<Base title="Guestbook // Gaysex Solutions" description="Sign Christopher's guestbook and leave a message for the cosmos.">
-
-  <div class="page-heading">>> Guestbook</div>
-
-  <div class="info-block">
-    <p style="color:var(--dim);font-size:0.75rem">Sign my guestbook! Entries are visible to all visitors.</p>
-    <br>
-    <div class="guestbook-form">
-      <input type="text" id="gb-name" placeholder="Your name / handle" maxlength="40" />
-      <input type="text" id="gb-planet" placeholder="Your planet of origin" maxlength="40" />
-      <textarea id="gb-msg" placeholder="Leave a message for the cosmos..." maxlength="500"></textarea>
-      <input type="text" id="gb-honey" name="website" autocomplete="off" tabindex="-1" aria-hidden="true" style="opacity:0;position:absolute;left:-999px;height:0;width:0;" />
-      <button class="btn" id="gb-submit">&#9654; Sign It</button>
-      <div id="gb-status"></div>
-    </div>
-  </div>
-
-  <div id="gb-entries"></div>
-
-</Base>
-
-<style>
-  .guestbook-form {
-    display: flex;
-    flex-direction: column;
-    gap: 10px;
-    max-width: 500px;
-  }
-  .guestbook-form input,
-  .guestbook-form textarea {
-    background: #000814;
-    border: 1px solid var(--panel-border);
-    color: var(--white);
-    font-family: 'Courier New', monospace;
-    font-size: 0.8rem;
-    padding: 8px 10px;
-    outline: none;
-    transition: border-color 0.2s;
-  }
-  .guestbook-form input:focus,
-  .guestbook-form textarea:focus { border-color: var(--cyan); }
-  .guestbook-form textarea { height: 90px; resize: vertical; }
-  #gb-status {
-    font-size: 0.75rem;
-    letter-spacing: 0.1em;
-  }
-  .gb-disclosure {
-    font-size: 0.65rem;
-    line-height: 1.5;
-    color: var(--dim);
-  }
-  :global(.entry-card) {
-    background: var(--panel);
-    border: 1px solid var(--panel-border);
-    box-shadow:
-      inset 1px 1px 0 rgba(255,255,255,0.06),
-      0 4px 20px rgba(0,0,0,0.5);
-    padding: 7px 9px;
-    margin-bottom: 10px;
-    max-width: 500px;
-  }
-  :global(.entry-meta) {
-    font-size: 0.8rem;
-    color: var(--cyan);
-    margin-bottom: 6px;
-  }
-  :global(.entry-meta b) { color: var(--gold); font-size:.95rem; }
-  :global(.entry-meta span) { color: var(--dim); margin-left: 10px; }
-  :global(.entry-msg) {
-    font-size: 0.9rem;
-    line-height: 1.7;
-    color: var(--white);
-  }
-  :global(.pagination) {
-    display: flex;
-    gap: 6px;
-    margin-top: 20px;
-    flex-wrap: wrap;
-    align-items: center;
-  }
-  :global(.page-btn) {
-    background: var(--panel);
-    border: 1px solid var(--panel-border);
-    color: var(--cyan);
-    font-family: 'Courier New', monospace;
-    font-size: 0.75rem;
-    padding: 4px 10px;
-    cursor: pointer;
-    letter-spacing: 0.1em;
-    transition: border-color 0.2s, color 0.2s;
-  }
-  :global(.page-btn:hover) {
-    border-color: var(--cyan);
-    color: var(--gold);
-  }
-  :global(.page-btn.active) {
-    border-color: var(--gold);
-    color: var(--gold);
-  }
-  :global(.page-ellipsis) {
-    color: var(--dim);
-    font-size: 0.75rem;
-    padding: 4px 4px;
-    font-family: 'Courier New', monospace;
-  }
-</style>
-
-<script is:inline set:html={`window.__GB_URL__ = '${supabaseUrl}'; window.__GB_KEY__ = '${supabaseKey}';`}></script>
-
-<script is:inline src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
-
-<script is:inline>
-  const db = window.supabase.createClient(window.__GB_URL__, window.__GB_KEY__);
-
-  const PER_PAGE = 10;
-  let currentPage = 1;
-  let totalCount = 0;
-
-  async function loadEntries(page) {
-    page = page || 1;
-    currentPage = page;
-    const from = (page - 1) * PER_PAGE;
-    const to = from + PER_PAGE - 1;
-
-    const { data, error, count } = await db
-      .from('guestbook')
-      .select('name, planet, message, created_at', { count: 'exact' })
-      .order('created_at', { ascending: false })
-      .range(from, to);
-
-    const container = document.getElementById('gb-entries');
-
-    if (error || !data.length) {
-      container.innerHTML = '<div style="color:var(--dim);font-size:0.75rem;padding:10px">No entries yet. Be the first!</div>';
-      return;
-    }
-
-    totalCount = count;
-    const totalPages = Math.ceil(totalCount / PER_PAGE);
-
-    container.innerHTML = data.map(function(e) {
-      return '<div class="entry-card"><div class="entry-meta">&#9733; <b>' + esc(e.name) + '</b> from <i>' + esc(e.planet) + '</i><span>' + e.created_at.split('T')[0] + '</span></div><div class="entry-msg">' + esc(e.message) + '</div></div>';
-    }).join('') + renderPagination(currentPage, totalPages);
-  }
-
-  function renderPagination(current, total) {
-    if (total <= 1) return '';
-
-    const MAX_VISIBLE = 5;
-    var pages = [];
-    pages.push(1);
-
-    var start = Math.max(2, current - 1);
-    var end = Math.min(total - 1, current + 1);
-
-    while (end - start < MAX_VISIBLE - 3 && (start > 2 || end < total - 1)) {
-      if (start > 2) start--;
-      if (end < total - 1) end++;
-    }
-
-    if (start > 2) pages.push('...');
-    for (var i = start; i <= end; i++) pages.push(i);
-    if (end < total - 1) pages.push('...');
-    if (total > 1) pages.push(total);
-
-    var buttons = pages.map(function(p) {
-      if (p === '...') return '<span class="page-ellipsis">...</span>';
-      return '<button class="page-btn' + (p === current ? ' active' : '') + '" data-page="' + p + '">' + p + '</button>';
-    }).join('');
-
-    return '<div class="pagination">' + buttons + '</div>';
-  }
-
-  document.getElementById('gb-entries').addEventListener('click', function(e) {
-    if (e.target.matches('.page-btn')) {
-      var page = parseInt(e.target.dataset.page);
-      loadEntries(page);
-      document.getElementById('gb-entries').scrollIntoView({ behavior: 'smooth' });
-    }
-  });
-
-  document.getElementById('gb-submit').addEventListener('click', async function() {
-    // Honeypot: any value here means a bot filled the hidden field. Bail silently.
-    if (document.getElementById('gb-honey').value) return;
-
-    var name    = document.getElementById('gb-name').value.trim() || 'Anonymous';
-    var planet  = document.getElementById('gb-planet').value.trim() || 'Earth';
-    var message = document.getElementById('gb-msg').value.trim();
-    var status  = document.getElementById('gb-status');
-
-    if (!message) {
-      status.style.color = 'var(--red)';
-      status.textContent = '>> Please write a message first.';
-      return;
-    }
-
-    status.style.color = 'var(--dim)';
-    status.textContent = '>> Transmitting...';
-
-    var row = { name: name, planet: planet, message: message };
-
-    const { error } = await db.from('guestbook').insert([row]);
-
-    if (error) {
-      status.style.color = 'var(--red)';
-      status.textContent = '>> ' + error.message;
-      return;
-    }
-
-    status.style.color = 'var(--green)';
-    status.textContent = '>> Entry logged. Welcome to the cosmos!';
-    document.getElementById('gb-name').value = '';
-    document.getElementById('gb-planet').value = '';
-    document.getElementById('gb-msg').value = '';
-    loadEntries(1);
-  });
-
-  function esc(s) {
-    return String(s)
-      .replace(/&/g,'&amp;')
-      .replace(/</g,'&lt;')
-      .replace(/>/g,'&gt;')
-      .replace(/"/g,'&quot;');
-  }
-
-  loadEntries(1);
-</script>
 </file>
 
 <file path="src/utils/imageCaptions.js">
@@ -1245,55 +794,241 @@ export async function getCaptionedImages() {
 }
 </file>
 
+<file path="netlify.toml">
+[build]
+  command = "astro build"
+  publish = "dist"
+ 
+[[headers]]
+  for = "/api/*"
+  [headers.values]
+    Cache-Control = "no-store, no-cache, must-revalidate"
+</file>
+
 <file path="README.md">
 This is my personal website, blog, photo feed, resume, and portfolio:
 
 https://Gaysex.Solutions
 </file>
 
-<file path="src/content/photospheres/bellevue-bg-1.md">
+<file path="src/components/Photospheres.astro">
 ---
-title: "Bellevue Botanical Garden"
-location: "Bellevue, Washington"
-date: 2025-09-20
-cloudinaryId: "bellevuebg2025-2_usctk9"
+// src/components/Photospheres.astro
+// Renders an interactive equirectangular photosphere using js.
+interface Props {
+  imageUrl: string;
+  title?: string;
+}
+const { imageUrl, title = 'Photosphere' } = Astro.props;
 ---
-</file>
 
-<file path="src/content/photospheres/bellevue-bg-2.md">
----
-title: "Bellevue Botanical Garden"
-location: "Bellevue, Washington"
-date: 2025-09-20
-cloudinaryId: "bellevuebg2025-1_fuoqb0"
----
-</file>
+<div
+  class="psv-shell"
+  data-image-url={imageUrl}
+  aria-label={`Interactive photosphere: ${title}`}
+>
+  <canvas class="psv-canvas" tabindex="0"></canvas>
+  <div class="psv-hint">
+    <span>drag to look</span>
+    <span class="sep">·</span>
+    <span>scroll to zoom</span>
+  </div>
+  <div class="psv-coords" aria-live="polite"></div>
+</div>
 
-<file path="src/content/photospheres/bellevue-bg-3.md">
----
-title: "Bellevue Botanical Garden"
-location: "Bellevue, Washington"
-date: 2025-09-20
-cloudinaryId: "bellevuebg2025-3_lrh6p9"
----
-</file>
+<script>
+import {
+  LinearFilter,
+  MathUtils,
+  Mesh,
+  MeshBasicMaterial,
+  PerspectiveCamera,
+  Scene,
+  SphereGeometry,
+  SRGBColorSpace,
+  TextureLoader,
+  WebGLRenderer,
+} from 'three';
 
-<file path="src/content/photospheres/bellevue-bg-4.md">
----
-title: "Bellevue Botanical Garden"
-location: "Bellevue, Washington"
-date: 2025-09-20
-cloudinaryId: "bellevuebg2025-4_wmugpg"
----
-</file>
+  function initViewer(shell: HTMLElement) {
+    const imageUrl = shell.dataset.imageUrl;
+    const canvas = shell.querySelector<HTMLCanvasElement>('.psv-canvas');
+    const coords = shell.querySelector<HTMLElement>('.psv-coords');
+    if (!imageUrl || !canvas || !coords) return;
 
-<file path="src/content/photospheres/pisgah.md">
----
-title: "Mt. Pisgah"
-location: "Eugene, OR"
-date: 2015-04-04
-cloudinaryId: "pisgah2015_qrmger"
----
+    const renderer = new WebGLRenderer({ canvas, antialias: true, alpha: true });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+
+    const scene = new Scene();
+    const camera = new PerspectiveCamera(80, 1, 0.1, 1000);
+    camera.position.set(0, 0, 0.001);
+
+    const geo = new SphereGeometry(500, 60, 40);
+    geo.scale(-1, 1, 1);
+    const mat = new MeshBasicMaterial();
+    scene.add(new Mesh(geo, mat));
+
+    let lon = 180;
+    let lat = 0;
+    let fov = 80;
+    let rafId = 0;
+    const clampLat = (v: number) => Math.max(-85, Math.min(85, v));
+
+    function requestRender() {
+      if (rafId) return;
+      rafId = requestAnimationFrame(() => {
+        rafId = 0;
+        const phi = MathUtils.degToRad(90 - lat);
+        const theta = MathUtils.degToRad(lon);
+        camera.lookAt(
+          500 * Math.sin(phi) * Math.cos(theta),
+          500 * Math.cos(phi),
+          500 * Math.sin(phi) * Math.sin(theta)
+        );
+        camera.fov = fov;
+        camera.updateProjectionMatrix();
+        renderer.render(scene, camera);
+        coords.textContent = `${lon.toFixed(1)}° / ${lat.toFixed(1)}°`;
+      });
+    }
+
+    function resize() {
+      const w = shell.clientWidth;
+      const h = shell.clientHeight;
+      if (!w || !h) return;
+      renderer.setSize(w, h, false);
+      camera.aspect = w / h;
+      camera.updateProjectionMatrix();
+      requestRender();
+    }
+
+    new ResizeObserver(resize).observe(shell);
+
+    const loader = new TextureLoader();
+    loader.setCrossOrigin('anonymous');
+    loader.load(imageUrl, (tex) => {
+      tex.colorSpace = SRGBColorSpace;
+      tex.minFilter = LinearFilter;
+      mat.map = tex;
+      mat.needsUpdate = true;
+      requestRender();
+    });
+
+    // Mouse drag
+    let dragging = false;
+    let lx = 0;
+    let ly = 0;
+    canvas.addEventListener('mousedown', (e) => {
+      dragging = true;
+      lx = e.clientX;
+      ly = e.clientY;
+      canvas.style.cursor = 'grabbing';
+    });
+    window.addEventListener('mousemove', (e) => {
+      if (!dragging) return;
+      lon -= (e.clientX - lx) * 0.25;
+      lat = clampLat(lat + (e.clientY - ly) * 0.25);
+      lx = e.clientX;
+      ly = e.clientY;
+      requestRender();
+    });
+    window.addEventListener('mouseup', () => {
+      dragging = false;
+      canvas.style.cursor = 'grab';
+    });
+
+    // Touch drag
+    let ltx = 0;
+    let lty = 0;
+    canvas.addEventListener('touchstart', (e) => {
+      e.preventDefault();
+      ltx = e.touches[0].clientX;
+      lty = e.touches[0].clientY;
+    }, { passive: false });
+    canvas.addEventListener('touchmove', (e) => {
+      e.preventDefault();
+      lon -= (e.touches[0].clientX - ltx) * 0.3;
+      lat = clampLat(lat + (e.touches[0].clientY - lty) * 0.3);
+      ltx = e.touches[0].clientX;
+      lty = e.touches[0].clientY;
+      requestRender();
+    }, { passive: false });
+
+    // Scroll zoom
+    canvas.addEventListener('wheel', (e) => {
+      e.preventDefault();
+      fov = Math.max(30, Math.min(110, fov + e.deltaY * 0.05));
+      requestRender();
+    }, { passive: false });
+
+    // Keyboard
+    canvas.addEventListener('keydown', (e) => {
+      const s = 3;
+      if (e.key === 'ArrowLeft') lon += s;
+      else if (e.key === 'ArrowRight') lon -= s;
+      else if (e.key === 'ArrowUp') lat = clampLat(lat - s);
+      else if (e.key === 'ArrowDown') lat = clampLat(lat + s);
+      else return;
+      e.preventDefault();
+      requestRender();
+    });
+  }
+
+  document.querySelectorAll<HTMLElement>('.psv-shell:not([data-init])').forEach((shell) => {
+    shell.setAttribute('data-init', 'true');
+    initViewer(shell);
+  });
+</script>
+
+<style>
+  .psv-shell {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    background: #0a0a0a;
+    border-radius: inherit;
+    overflow: hidden;
+  }
+
+  .psv-canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+    cursor: grab;
+    outline: none;
+  }
+
+  .psv-hint {
+    position: absolute;
+    bottom: 14px;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    font-family: 'DM Mono', 'Courier New', monospace;
+    font-size: 11px;
+    letter-spacing: 0.08em;
+    color: rgba(255, 255, 255, 0.35);
+    pointer-events: none;
+    white-space: nowrap;
+    opacity: 1;
+    transition: opacity 1s ease 3s;
+  }
+  .psv-shell:hover .psv-hint { opacity: 0; }
+  .psv-hint .sep { opacity: 0.3; }
+
+  .psv-coords {
+    position: absolute;
+    top: 12px;
+    right: 14px;
+    font-family: 'DM Mono', 'Courier New', monospace;
+    font-size: 10px;
+    letter-spacing: 0.1em;
+    color: rgba(255, 255, 255, 0.2);
+    pointer-events: none;
+  }
+</style>
 </file>
 
 <file path="src/content/photospheres/smithrock2017.md">
@@ -1312,6 +1047,86 @@ location: "Vancouver, Washington"
 date: 2026-04-04
 cloudinaryId: "pxl-qh7xs0"
 ---
+</file>
+
+<file path="src/pages/api/view.ts">
+import type { APIRoute } from 'astro';
+
+export const prerender = false;
+
+const SUPABASE_URL = import.meta.env.SUPABASE_URL ?? process.env.SUPABASE_URL;
+const SERVICE_KEY  = import.meta.env.SUPABASE_SERVICE_ROLE_KEY ?? process.env.SUPABASE_SERVICE_ROLE_KEY;
+
+const BOT  = /bot|crawl|spider|slurp|headless|preview|lighthouse|monitor|facebookexternalhit/i;
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+const str = (v: unknown, max: number) =>
+  typeof v === 'string' && v.length ? v.slice(0, max) : null;
+const int = (v: unknown, max = 100000) =>
+  typeof v === 'number' && isFinite(v) ? Math.min(Math.max(Math.round(v), 0), max) : null;
+
+function country(request: Request) {
+  const raw = request.headers.get('x-nf-geo');
+  if (!raw) return null;
+  try {
+    return JSON.parse(Buffer.from(raw, 'base64').toString('utf8'))?.country?.code ?? null;
+  } catch { return null; }
+}
+
+export const POST: APIRoute = async ({ request }) => {
+  if (!SUPABASE_URL || !SERVICE_KEY) return new Response(null, { status: 500 });
+
+  let body: any;
+  try { body = await request.json(); } catch { return new Response(null, { status: 400 }); }
+  if (!UUID.test(body?.view_id ?? '')) return new Response(null, { status: 400 });
+
+  const headers = {
+    apikey: SERVICE_KEY,
+    Authorization: `Bearer ${SERVICE_KEY}`,
+    'Content-Type': 'application/json',
+    Prefer: 'return=minimal'
+  };
+
+  // --- second send: engagement data, fired as the visitor leaves ---
+  if (body.phase === 'leave') {
+    const cutoff = new Date(Date.now() - 6 * 3600 * 1000).toISOString();
+    const res = await fetch(
+      `${SUPABASE_URL}/rest/v1/page_views` +
+      `?view_id=eq.${body.view_id}&occurred_at=gte.${cutoff}`,
+      {
+        method: 'PATCH',
+        headers,
+        body: JSON.stringify({
+          duration_ms:    int(body.duration_ms, 86_400_000),
+          max_scroll_pct: int(body.max_scroll_pct, 100)
+        })
+      }
+    );
+    return new Response(null, { status: res.ok ? 204 : 500 });
+  }
+
+  // --- first send: the page view itself ---
+  const row = {
+    view_id:    body.view_id,
+    path:       str(body.path, 512) ?? '/',
+    page_title: str(body.page_title, 300),
+    country:    country(request),
+    screen_w:   int(body.screen_w),
+    screen_h:   int(body.screen_h),
+    viewport_w: int(body.viewport_w),
+    viewport_h: int(body.viewport_h),
+    load_ms:    int(body.load_ms, 600000),
+    is_bot:     BOT.test(request.headers.get('user-agent') ?? '')
+  };
+
+  const res = await fetch(`${SUPABASE_URL}/rest/v1/page_views`, {
+    method: 'POST',
+    headers,
+    body: JSON.stringify(row)
+  });
+
+  return new Response(null, { status: res.ok ? 204 : 500 });
+};
 </file>
 
 <file path="src/pages/blog/[slug].astro">
@@ -2297,6 +2112,240 @@ const allTags = [...new Set(albums.flatMap(a => a.data.tags ?? []))].sort();
 </script>
 </file>
 
+<file path="src/pages/guestbook.astro">
+---
+import Base from '../layouts/Base.astro';
+---
+<Base title="Guestbook // Gaysex Solutions" description="Sign Christopher's guestbook and leave a message for the cosmos.">
+
+  <div class="page-heading">>> Guestbook</div>
+
+  <div class="info-block">
+    <p style="color:var(--dim);font-size:0.75rem">Sign my guestbook! Entries are visible to all visitors.</p>
+    <br>
+    <div class="guestbook-form">
+      <input type="text" id="gb-name" placeholder="Your name / handle" maxlength="40" />
+      <input type="text" id="gb-planet" placeholder="Your planet of origin" maxlength="40" />
+      <textarea id="gb-msg" placeholder="Leave a message for the cosmos..." maxlength="500"></textarea>
+      <input type="text" id="gb-honey" name="website" autocomplete="off" tabindex="-1" aria-hidden="true" style="opacity:0;position:absolute;left:-999px;height:0;width:0;" />
+      <button class="btn" id="gb-submit">&#9654; Sign It</button>
+      <div id="gb-status"></div>
+    </div>
+  </div>
+
+  <div id="gb-entries"></div>
+
+</Base>
+
+<style>
+  .guestbook-form {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    max-width: 500px;
+  }
+  .guestbook-form input,
+  .guestbook-form textarea {
+    background: #000814;
+    border: 1px solid var(--panel-border);
+    color: var(--white);
+    font-family: 'Courier New', monospace;
+    font-size: 0.8rem;
+    padding: 8px 10px;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+  .guestbook-form input:focus,
+  .guestbook-form textarea:focus { border-color: var(--cyan); }
+  .guestbook-form textarea { height: 90px; resize: vertical; }
+  #gb-status {
+    font-size: 0.75rem;
+    letter-spacing: 0.1em;
+  }
+  .gb-disclosure {
+    font-size: 0.65rem;
+    line-height: 1.5;
+    color: var(--dim);
+  }
+  :global(.entry-card) {
+    background: var(--panel);
+    border: 1px solid var(--panel-border);
+    box-shadow:
+      inset 1px 1px 0 rgba(255,255,255,0.06),
+      0 4px 20px rgba(0,0,0,0.5);
+    padding: 7px 9px;
+    margin-bottom: 10px;
+    max-width: 500px;
+  }
+  :global(.entry-meta) {
+    font-size: 0.8rem;
+    color: var(--cyan);
+    margin-bottom: 6px;
+  }
+  :global(.entry-meta b) { color: var(--gold); font-size:.95rem; }
+  :global(.entry-meta span) { color: var(--dim); margin-left: 10px; }
+  :global(.entry-msg) {
+    font-size: 0.9rem;
+    line-height: 1.7;
+    color: var(--white);
+  }
+  :global(.pagination) {
+    display: flex;
+    gap: 6px;
+    margin-top: 20px;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+  :global(.page-btn) {
+    background: var(--panel);
+    border: 1px solid var(--panel-border);
+    color: var(--cyan);
+    font-family: 'Courier New', monospace;
+    font-size: 0.75rem;
+    padding: 4px 10px;
+    cursor: pointer;
+    letter-spacing: 0.1em;
+    transition: border-color 0.2s, color 0.2s;
+  }
+  :global(.page-btn:hover) {
+    border-color: var(--cyan);
+    color: var(--gold);
+  }
+  :global(.page-btn.active) {
+    border-color: var(--gold);
+    color: var(--gold);
+  }
+  :global(.page-ellipsis) {
+    color: var(--dim);
+    font-size: 0.75rem;
+    padding: 4px 4px;
+    font-family: 'Courier New', monospace;
+  }
+</style>
+
+<script>
+	import { createClient } from '@supabase/supabase-js';
+
+		const db = createClient(
+			import.meta.env.PUBLIC_SUPABASE_URL,
+			import.meta.env.PUBLIC_SUPABASE_ANON_KEY
+  );
+  
+  const PER_PAGE = 10;
+  let currentPage = 1;
+  let totalCount = 0;
+
+  async function loadEntries(page) {
+    page = page || 1;
+    currentPage = page;
+    const from = (page - 1) * PER_PAGE;
+    const to = from + PER_PAGE - 1;
+
+    const { data, error, count } = await db
+      .from('guestbook')
+      .select('name, planet, message, created_at', { count: 'exact' })
+      .order('created_at', { ascending: false })
+      .range(from, to);
+
+    const container = document.getElementById('gb-entries');
+
+    if (error || !data.length) {
+      container.innerHTML = '<div style="color:var(--dim);font-size:0.75rem;padding:10px">No entries yet. Be the first!</div>';
+      return;
+    }
+
+    totalCount = count;
+    const totalPages = Math.ceil(totalCount / PER_PAGE);
+
+    container.innerHTML = data.map(function(e) {
+      return '<div class="entry-card"><div class="entry-meta">&#9733; <b>' + esc(e.name) + '</b> from <i>' + esc(e.planet) + '</i><span>' + e.created_at.split('T')[0] + '</span></div><div class="entry-msg">' + esc(e.message) + '</div></div>';
+    }).join('') + renderPagination(currentPage, totalPages);
+  }
+
+  function renderPagination(current, total) {
+    if (total <= 1) return '';
+
+    const MAX_VISIBLE = 5;
+    var pages = [];
+    pages.push(1);
+
+    var start = Math.max(2, current - 1);
+    var end = Math.min(total - 1, current + 1);
+
+    while (end - start < MAX_VISIBLE - 3 && (start > 2 || end < total - 1)) {
+      if (start > 2) start--;
+      if (end < total - 1) end++;
+    }
+
+    if (start > 2) pages.push('...');
+    for (var i = start; i <= end; i++) pages.push(i);
+    if (end < total - 1) pages.push('...');
+    if (total > 1) pages.push(total);
+
+    var buttons = pages.map(function(p) {
+      if (p === '...') return '<span class="page-ellipsis">...</span>';
+      return '<button class="page-btn' + (p === current ? ' active' : '') + '" data-page="' + p + '">' + p + '</button>';
+    }).join('');
+
+    return '<div class="pagination">' + buttons + '</div>';
+  }
+
+  document.getElementById('gb-entries').addEventListener('click', function(e) {
+    if (e.target.matches('.page-btn')) {
+      var page = parseInt(e.target.dataset.page);
+      loadEntries(page);
+      document.getElementById('gb-entries').scrollIntoView({ behavior: 'smooth' });
+    }
+  });
+
+  document.getElementById('gb-submit').addEventListener('click', async function() {
+    // Honeypot: any value here means a bot filled the hidden field. Bail silently.
+    if (document.getElementById('gb-honey').value) return;
+
+    var name    = document.getElementById('gb-name').value.trim() || 'Anonymous';
+    var planet  = document.getElementById('gb-planet').value.trim() || 'Earth';
+    var message = document.getElementById('gb-msg').value.trim();
+    var status  = document.getElementById('gb-status');
+
+    if (!message) {
+      status.style.color = 'var(--red)';
+      status.textContent = '>> Please write a message first.';
+      return;
+    }
+
+    status.style.color = 'var(--dim)';
+    status.textContent = '>> Transmitting...';
+
+    var row = { name: name, planet: planet, message: message };
+
+    const { error } = await db.from('guestbook').insert([row]);
+
+    if (error) {
+      status.style.color = 'var(--red)';
+      status.textContent = '>> ' + error.message;
+      return;
+    }
+
+    status.style.color = 'var(--green)';
+    status.textContent = '>> Entry logged. Welcome to the cosmos!';
+    document.getElementById('gb-name').value = '';
+    document.getElementById('gb-planet').value = '';
+    document.getElementById('gb-msg').value = '';
+    loadEntries(1);
+  });
+
+  function esc(s) {
+    return String(s)
+      .replace(/&/g,'&amp;')
+      .replace(/</g,'&lt;')
+      .replace(/>/g,'&gt;')
+      .replace(/"/g,'&quot;');
+  }
+
+  loadEntries(1);
+</script>
+</file>
+
 <file path="src/pages/solution.astro">
 ---
 import Base from '../layouts/Base.astro';
@@ -2424,32 +2473,6 @@ pnpm-debug.log*
 
 #password protected page
 src/pages/cat.astro
-</file>
-
-<file path="astro.config.mjs">
-// @ts-check
-import { defineConfig } from 'astro/config';
-import netlify from '@astrojs/netlify';
-
-export default defineConfig({
-  adapter: netlify(),
-  output: 'server',
-  trailingSlash: 'never',
-  build: {
-    format: 'file'
-  }
-});
-</file>
-
-<file path="netlify.toml.txt">
-[build]
-  command = "astro build"
-  publish = "dist"
- 
-[[headers]]
-  for = "/api/*"
-  [headers.values]
-    Cache-Control = "no-store, no-cache, must-revalidate"
 </file>
 
 <file path="src/pages/gallery/[slug].astro">
@@ -2642,25 +2665,6 @@ const { Content } = await album.render();
   font-family: 'Courier New', monospace;
 }
 </style>
-</file>
-
-<file path="package.json">
-{
-  "name": "density-doppler",
-  "type": "module",
-  "version": "0.0.1",
-  "scripts": {
-    "dev": "astro dev",
-    "build": "astro build",
-    "preview": "astro preview",
-    "astro": "astro"
-  },
-  "dependencies": {
-    "@astrojs/netlify": "^6.6.5",
-    "@supabase/supabase-js": "^2.98.0",
-    "astro": "^5.17.1"
-  }
-}
 </file>
 
 <file path="src/pages/photospheres/index.astro">
@@ -2941,6 +2945,20 @@ Please click an item to view the image as intended, it may take a moment to load
 </script>
 </file>
 
+<file path="astro.config.mjs">
+// @ts-check
+import { defineConfig } from 'astro/config';
+import netlify from '@astrojs/netlify';
+
+export default defineConfig({
+  adapter: netlify(),
+  trailingSlash: 'never',
+  build: {
+    format: 'file'
+  }
+});
+</file>
+
 <file path="src/pages/about.astro">
 ---
 import Base from '../layouts/Base.astro';
@@ -3000,6 +3018,28 @@ Because .HIV is not a top-level domain, I was not able to register the website I
   
 
 </Base>
+</file>
+
+<file path="package.json">
+{
+  "name": "density-doppler",
+  "type": "module",
+  "version": "0.0.1",
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "astro": "astro"
+  },
+  "dependencies": {
+    "@astrojs/check": "^0.9.12",
+    "@astrojs/netlify": "^6.6.5",
+    "@supabase/supabase-js": "^2.98.0",
+    "astro": "^5.17.1",
+    "three": "^0.187.0",
+    "typescript": "^5.9.3"
+  }
+}
 </file>
 
 <file path="src/pages/index.astro">
@@ -3561,10 +3601,11 @@ const episodes = [
 ---
 const { 
   title = "Gaysex Solutions",
-  description = "Christopher's personal website and portfolio.",
+  description = "Hole McJail's personal website and portfolio.",
   image = "/images/og-default.webp"
 } = Astro.props;
 const currentPath = Astro.url.pathname;
+const ogImage = image.startsWith('http') ? image : `https://gaysex.solutions${image}`;
 ---
 <!DOCTYPE html>
 <html lang="en">
@@ -3575,7 +3616,7 @@ const currentPath = Astro.url.pathname;
   <meta name="description" content={description} />
   <meta property="og:title" content={title} />
   <meta property="og:description" content={description} />
-  <meta property="og:image" content={`https://gaysex.solutions${image}`} />
+  <meta property="og:image" content={ogImage} />
   <meta property="og:url" content={`https://gaysex.solutions${Astro.url.pathname}`} />
   <meta property="og:type" content="website" />
   <meta name="twitter:card" content="summary_large_image" />
