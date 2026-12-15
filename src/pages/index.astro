@@ -2,8 +2,6 @@
 import Base from '../layouts/Base.astro';
 import { getCaptionedImages } from '../utils/imageCaptions.js';
 
-export const prerender = true;
-
 const supabaseUrl = import.meta.env.PUBLIC_SUPABASE_URL;
 const supabaseKey = import.meta.env.PUBLIC_SUPABASE_ANON_KEY;
 
@@ -20,7 +18,7 @@ const first = slides[0];
     <span class="construction-blink">&#9724;</span>
     <span class="construction-icon">&#9881;</span>
   </div>
-  
+
   <!-- ACCENT BAR -->
   <div class="accent-bar">
     <span class="accent-star as-l1">&#10022;</span>
@@ -41,10 +39,11 @@ const first = slides[0];
     <span class="accent-star as-r5">&#10022;</span>
     <span class="accent-star as-r6">&#10022;</span>
   </div>
+
   <div class="info-block">
-    <p>Welcome, friends, family, well-wishers, and nay-sayers! Check out the navigation links on the menu to your left.
-    </p>
+    <p>Welcome, friends, family, well-wishers, and nay-sayers! Check out the navigation links on the menu to your left.</p>
   </div>
+
   {first && (
     <section class="carousel" id="carousel" aria-label="Random photos from this site">
       <div class="card-titlebar">
@@ -64,6 +63,7 @@ const first = slides[0];
     </section>
     <script type="application/json" id="carousel-data" set:html={slidesJson}></script>
   )}
+
   <div class="counter-wrap">
     <div class="counter-label">// YOU ARE ACTUALLY VISITOR NUMBER</div>
     <div class="hit-counter" id="site-counter">
@@ -75,7 +75,6 @@ const first = slides[0];
       <span class="hit-digit">0</span>
     </div>
   </div>
-  
 </Base>
 
 <style>
@@ -88,7 +87,7 @@ const first = slides[0];
       45deg, #1a0000, #1a0000 12px, #2a0800 12px, #2a0800 24px
     );
     border: 2px solid var(--red);
-    box-shadow: 0 0 12px rgba(255,68,68,0.3), inset 1px 1px 0 rgba(255,255,255,0.05);
+    box-shadow: 0 0 12px rgba(255, 68, 68, 0.3), inset 1px 1px 0 rgba(255, 255, 255, 0.05);
     padding: 10px 16px;
     font-size: 0.75rem;
     letter-spacing: 0.15em;
@@ -107,7 +106,7 @@ const first = slides[0];
   }
   .construction-blink { animation: blink 0.9s step-end infinite; }
   @keyframes blink {
-    0%,100% { opacity: 1; }
+    0%, 100% { opacity: 1; }
     50%      { opacity: 0; }
   }
 
@@ -132,12 +131,8 @@ const first = slides[0];
   .as-r5 { color: #ff8800; animation-delay: 0.2s; }
   .as-r6 { color: #ff2020; animation-delay: 0.0s; }
   @keyframes twinkle {
-    0%,100% { opacity: 1;   transform: scale(1);   }
+    0%, 100% { opacity: 1;   transform: scale(1);   }
     50%      { opacity: 0.2; transform: scale(0.6); }
-  }
-  @keyframes twinkle-inv {
-    0%,100% { opacity: 0.2; transform: scale(0.6); }
-    50%      { opacity: 1;   transform: scale(1);   }
   }
   .accent-line {
     flex: 1;
@@ -153,7 +148,7 @@ const first = slides[0];
   }
   .orbit {
     width: 60px; height: 60px;
-    border: 1px dashed rgba(0,180,255,0.3);
+    border: 1px dashed rgba(0, 180, 255, 0.3);
     border-radius: 50%;
     position: relative;
     animation: orbit-spin 6s linear infinite;
@@ -174,7 +169,7 @@ const first = slides[0];
     width: 18px; height: 18px;
     background: radial-gradient(circle at 40% 40%, #ffe080, #e05000);
     border-radius: 50%;
-    box-shadow: 0 0 14px rgba(255,160,40,0.7);
+    box-shadow: 0 0 14px rgba(255, 160, 40, 0.7);
   }
   @keyframes orbit-spin {
     0%   { transform: rotate(0deg); }
@@ -186,38 +181,39 @@ const first = slides[0];
     background: var(--panel);
     border: 1px solid var(--panel-border);
     box-shadow:
-      inset 1px 1px 0 rgba(255,255,255,0.09),
-      inset -1px -1px 0 rgba(0,0,0,0.6),
-      0 8px 40px rgba(0,0,0,0.7),
-      0 0 20px rgba(0,100,200,0.1);
+      inset 1px 1px 0 rgba(255, 255, 255, 0.09),
+      inset -1px -1px 0 rgba(0, 0, 0, 0.6),
+      0 8px 40px rgba(0, 0, 0, 0.7),
+      0 0 20px rgba(0, 100, 200, 0.1);
     margin-bottom: 22px;
     overflow: hidden;
   }
   .card-titlebar {
     display: flex;
     align-items: center;
-    gap: 8px;
+    gap: 10px;
     background: linear-gradient(90deg, #001848 0%, #00091f 100%);
-    padding: 7px 12px;
+    padding: 10px 14px;
     border-bottom: 1px solid var(--panel-border);
   }
-  .titlebar-icon { font-size: 1rem; }
+  .titlebar-icon { font-size: 1.2rem; }
   .card-titlebar-text {
-    font-size: 0.68rem;
+    font-size: 0.85rem;
+    font-weight: 700;
     letter-spacing: 0.2em;
-    color: var(--dim);
+    color: var(--cyan);
     text-transform: uppercase;
     flex: 1;
     text-align: center;
   }
-	.carousel-stage {
+  .carousel-stage {
     display: flex;
     align-items: stretch;
     background: #000;
   }
-	.car-img {
-    flex: 1;               /* Takes up remaining available width */
-    min-width: 0;          /* Allows image flex child to shrink properly */
+  .car-img {
+    flex: 1;
+    min-width: 0;
     width: 100%;
     height: min(60vh, 480px);
     object-fit: contain;
@@ -257,7 +253,7 @@ const first = slides[0];
     color: var(--dim);
     letter-spacing: 0.2em;
   }
-  
+
   .counter-wrap {
     text-align: center;
     padding: 20px;
@@ -269,25 +265,6 @@ const first = slides[0];
     color: var(--dim);
     letter-spacing: 0.25em;
     margin-bottom: 8px;
-  }
-  
-  .card-titlebar {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    background: linear-gradient(90deg, #001848 0%, #00091f 100%);
-    padding: 10px 14px; /* Increased padding slightly */
-    border-bottom: 1px solid var(--panel-border);
-  }
-  .titlebar-icon { font-size: 1.2rem; }
-  .card-titlebar-text {
-    font-size: 0.85rem;       /* Increased from 0.68rem */
-    font-weight: 700;         /* Added bolding */
-    letter-spacing: 0.2em;
-    color: var(--cyan);       /* Changed from var(--dim) to make it pop more, or keep var(--dim) */
-    text-transform: uppercase;
-    flex: 1;
-    text-align: center;
   }
 </style>
 
@@ -319,16 +296,29 @@ const first = slides[0];
       console.error("Counter failed:", e);
     }
   }
-   // ---- INIT ----
+  // ---- INIT ----
   const PROD = ['gaysex.solutions', 'www.gaysex.solutions'];
   if (PROD.includes(location.hostname)) loadAndIncrementCounter();
 </script>
 
 <script>
   // Random-order carousel built from #carousel-data (generated at build time).
+  interface Slide {
+    src: string;
+    caption: string;
+    href: string;
+    post: string;
+  }
+
   const dataEl = document.getElementById('carousel-data');
-  if (dataEl) {
-    const all = JSON.parse(dataEl.textContent || '[]');
+  const img = document.getElementById('car-img') as HTMLImageElement | null;
+  const cap = document.getElementById('car-caption');
+  const post = document.getElementById('car-post') as HTMLAnchorElement | null;
+  const count = document.getElementById('car-count');
+  const root = document.getElementById('carousel');
+
+  if (dataEl && img && cap && post && count && root) {
+    const all: Slide[] = JSON.parse(dataEl.textContent || '[]');
     const MAX_SLIDES = 30;
     const INTERVAL_MS = 6282;
 
@@ -339,39 +329,43 @@ const first = slides[0];
     }
     const slides = all.slice(0, MAX_SLIDES);
 
-    const img = document.getElementById('car-img');
-    const cap = document.getElementById('car-caption');
-    const post = document.getElementById('car-post');
-    const count = document.getElementById('car-count');
-    const root = document.getElementById('carousel');
-    let idx = 0;
-    let timer = null;
+    if (slides.length > 0) {
+      let idx = 0;
+      let timer: ReturnType<typeof setInterval> | null = null;
 
-    function show(i) {
-      idx = (i + slides.length) % slides.length;
-      const s = slides[idx];
-      img.src = s.src;
-      img.alt = s.caption;
-      cap.textContent = s.caption;
-      post.textContent = 'FROM: ' + s.post + ' \u25BA';
-      post.href = s.href;
-      count.textContent = (idx + 1) + ' / ' + slides.length;
-      new Image().src = slides[(idx + 1) % slides.length].src; // preload next
+      function show(i: number) {
+        idx = (i + slides.length) % slides.length;
+        const s = slides[idx];
+        img!.src = s.src;
+        img!.alt = s.caption;
+        cap!.textContent = s.caption;
+        post!.textContent = `FROM: ${s.post} \u25BA`;
+        post!.href = s.href;
+        count!.textContent = `${idx + 1} / ${slides.length}`;
+        new Image().src = slides[(idx + 1) % slides.length].src; // preload next
+      }
+
+      function start() {
+        if (timer || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+        timer = setInterval(() => show(idx + 1), INTERVAL_MS);
+      }
+
+      function stop() {
+        if (timer) {
+          clearInterval(timer);
+          timer = null;
+        }
+      }
+
+      document.getElementById('car-prev')?.addEventListener('click', () => show(idx - 1));
+      document.getElementById('car-next')?.addEventListener('click', () => show(idx + 1));
+      root.addEventListener('mouseenter', stop);
+      root.addEventListener('mouseleave', start);
+      root.addEventListener('focusin', stop);
+      root.addEventListener('focusout', start);
+
+      show(0);
+      start();
     }
-    function start() {
-      if (timer || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-      timer = setInterval(() => show(idx + 1), INTERVAL_MS);
-    }
-    function stop() { clearInterval(timer); timer = null; }
-
-    document.getElementById('car-prev').addEventListener('click', () => show(idx - 1));
-    document.getElementById('car-next').addEventListener('click', () => show(idx + 1));
-    root.addEventListener('mouseenter', stop);
-    root.addEventListener('mouseleave', start);
-    root.addEventListener('focusin', stop);
-    root.addEventListener('focusout', start);
-
-    show(0);
-    start();
   }
 </script>

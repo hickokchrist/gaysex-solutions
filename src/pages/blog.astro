@@ -10,15 +10,16 @@ const allTags = [...new Set(posts.flatMap(p => p.data.tags ?? []))].sort();
 ---
 <Base title="Blog // Gaysex Solutions" description="Blog of minor events and musings.">
 
-  <div class="page-heading">>> Blog</div>
-<p>Here be the ramblings of my life that I'll retreat to once I'm an elder being abused by the illiterate Gen-Z/Alpha caretakers charged with my well-being. When the dementia finally takes hold, these posts and pics will be all I have left!</p>
-Special tags are as follows:
-<ul>
-  <li><button class="tag-btn" data-tag="spectral analysis">SPECTRAL ANALYSIS</button> for concert reviews</li>
-  <li><button class="tag-btn" data-tag="time domain">TIME DOMAIN</button> for live-blog posts written, well, live.</li>
-  <li><button class="tag-btn" data-tag="retrograde perspective">RETROGRADE PERSPECTIVE</button> for posts discussing events which happened in the past.</li>
-</ul>
-<p><button class="tag-btn tag-clear">✕ clear filters</button></p>
+  <div class="page-heading">&gt;&gt; Blog</div>
+  <p>Here be the ramblings of my life that I'll retreat to once I'm an elder being abused by the illiterate Gen-Z/Alpha caretakers charged with my well-being. When the dementia finally takes hold, these posts and pics will be all I have left!</p>
+  <p>Special tags are as follows:</p>
+  <ul>
+    <li><button type="button" class="tag-btn" data-tag="spectral analysis">SPECTRAL ANALYSIS</button> for concert reviews</li>
+    <li><button type="button" class="tag-btn" data-tag="time domain">TIME DOMAIN</button> for live-blog posts written, well, live.</li>
+    <li><button type="button" class="tag-btn" data-tag="retrograde perspective">RETROGRADE PERSPECTIVE</button> for posts discussing events which happened in the past.</li>
+  </ul>
+  <p><button type="button" class="tag-btn tag-clear">✕ clear filters</button></p>
+
   <div class="posts-grid" id="posts-grid">
     {posts.map(post => (
       <a
@@ -28,7 +29,7 @@ Special tags are as follows:
       >
         <div class="post-thumb">
           {post.data.thumbnail
-            ? <img src={post.data.thumbnail} alt={post.data.title} />
+            ? <img src={post.data.thumbnail} alt={post.data.title} loading="lazy" decoding="async" />
             : <div class="thumb-placeholder">// NO IMAGE</div>
           }
         </div>
@@ -49,9 +50,9 @@ Special tags are as follows:
       <div class="tag-filter" id="tag-filter">
         <span class="tag-label">// FILTER BY TAG:</span>
         {allTags.map(tag => (
-          <button class="tag-btn" data-tag={tag}>{tag}</button>
+          <button type="button" class="tag-btn" data-tag={tag}>{tag}</button>
         ))}
-        <button class="tag-btn tag-clear" id="tag-clear">✕ clear</button>
+        <button type="button" class="tag-btn tag-clear">✕ clear</button>
       </div>
     </div>
   )}
@@ -74,15 +75,15 @@ Special tags are as follows:
     background: var(--panel);
     border: 1px solid var(--panel-border);
     box-shadow:
-      inset 1px 1px 0 rgba(255,255,255,0.06),
-      0 4px 20px rgba(0,0,0,0.5);
+      inset 1px 1px 0 rgba(255, 255, 255, 0.06),
+      0 4px 20px rgba(0, 0, 0, 0.5);
     padding: 14px;
     text-decoration: none !important;
     transition: border-color 0.2s, box-shadow 0.2s;
   }
   .post-card:hover {
     border-color: var(--cyan);
-    box-shadow: 0 0 16px rgba(0,234,255,0.15);
+    box-shadow: 0 0 16px rgba(0, 234, 255, 0.15);
   }
   .post-card.hidden {
     display: none;
@@ -160,7 +161,7 @@ Special tags are as follows:
   .page-ellipsis {
     color: var(--dim);
     font-size: 0.75rem;
-    padding: 4px 4px;
+    padding: 4px;
     font-family: 'Courier New', monospace;
   }
   .tag-section {
@@ -200,7 +201,7 @@ Special tags are as follows:
     color: var(--gold);
   }
   .tag-btn.active {
-    background: rgba(0,234,255,0.15);
+    background: rgba(0, 234, 255, 0.15);
     border-color: var(--cyan);
     color: var(--gold);
   }
@@ -235,7 +236,8 @@ Special tags are as follows:
     });
   }
 
-  function renderPage(page) {
+  function renderPage(page, shouldScroll) {
+    if (shouldScroll === undefined) shouldScroll = true;
     currentPage = page;
     var filtered = getFilteredCards();
     var totalPages = Math.ceil(filtered.length / PER_PAGE);
@@ -246,7 +248,9 @@ Special tags are as follows:
     filtered.slice(start, end).forEach(function(card) { card.classList.remove('hidden'); });
 
     renderPagination(page, totalPages);
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    if (shouldScroll) {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
   }
 
   function renderPagination(current, total) {
@@ -279,15 +283,23 @@ Special tags are as follows:
         container.appendChild(span);
       } else {
         var btn = document.createElement('button');
+        btn.type = 'button';
         btn.className = 'page-btn' + (p === current ? ' active' : '');
         btn.textContent = p;
-        btn.addEventListener('click', function() { renderPage(p); });
+        btn.addEventListener('click', function() { renderPage(p, true); });
         container.appendChild(btn);
       }
     });
   }
 
-// Tag filtering
+  function syncTagButtons() {
+    var tagBtns = document.querySelectorAll('.tag-btn:not(.tag-clear)');
+    tagBtns.forEach(function(btn) {
+      btn.classList.toggle('active', activeTags.has(btn.dataset.tag));
+    });
+  }
+
+  // Tag filtering
   var tagBtns = document.querySelectorAll('.tag-btn:not(.tag-clear)');
   var clearBtns = document.querySelectorAll('.tag-clear');
 
@@ -297,23 +309,22 @@ Special tags are as follows:
         var tag = btn.dataset.tag;
         if (activeTags.has(tag)) {
           activeTags.delete(tag);
-          btn.classList.remove('active');
         } else {
           activeTags.add(tag);
-          btn.classList.add('active');
         }
-        renderPage(1);
+        syncTagButtons();
+        renderPage(1, true);
       });
     });
 
     clearBtns.forEach(function(clearBtn) {
       clearBtn.addEventListener('click', function() {
         activeTags.clear();
-        tagBtns.forEach(function(b) { b.classList.remove('active'); });
-        renderPage(1);
+        syncTagButtons();
+        renderPage(1, true);
       });
     });
   }
 
-  renderPage(1);
+  renderPage(1, false);
 </script>
