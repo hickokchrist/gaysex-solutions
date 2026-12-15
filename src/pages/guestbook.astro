@@ -1,7 +1,5 @@
 ---
 import Base from '../layouts/Base.astro';
-const supabaseUrl = import.meta.env.PUBLIC_SUPABASE_URL;
-const supabaseKey = import.meta.env.PUBLIC_SUPABASE_ANON_KEY;
 ---
 <Base title="Guestbook // Gaysex Solutions" description="Sign Christopher's guestbook and leave a message for the cosmos.">
 
@@ -110,13 +108,14 @@ const supabaseKey = import.meta.env.PUBLIC_SUPABASE_ANON_KEY;
   }
 </style>
 
-<script is:inline set:html={`window.__GB_URL__ = '${supabaseUrl}'; window.__GB_KEY__ = '${supabaseKey}';`}></script>
+<script>
+	import { createClient } from '@supabase/supabase-js';
 
-<script is:inline src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
-
-<script is:inline>
-  const db = window.supabase.createClient(window.__GB_URL__, window.__GB_KEY__);
-
+		const db = createClient(
+			import.meta.env.PUBLIC_SUPABASE_URL,
+			import.meta.env.PUBLIC_SUPABASE_ANON_KEY
+  );
+  
   const PER_PAGE = 10;
   let currentPage = 1;
   let totalCount = 0;
