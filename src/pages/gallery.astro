@@ -10,7 +10,7 @@ const allTags = [...new Set(albums.flatMap(a => a.data.tags ?? []))].sort();
 ---
 <Base title="Gallery // Gaysex Solutions" description="A gallery of Christopher's projects and creations.">
 
-  <div class="page-heading">>> Gallery</div>
+  <div class="page-heading">&gt;&gt; Gallery</div>
 
   <div class="gallery-grid" id="gallery-grid">
     {albums.map(album => (
@@ -21,7 +21,7 @@ const allTags = [...new Set(albums.flatMap(a => a.data.tags ?? []))].sort();
       >
         <div class="tile-thumb">
           {album.data.thumbnail
-            ? <img src={album.data.thumbnail} alt={album.data.title} />
+            ? <img src={album.data.thumbnail} alt={album.data.title} loading="lazy" decoding="async" />
             : <div class="tile-placeholder">// NO IMAGE</div>
           }
         </div>
@@ -41,9 +41,9 @@ const allTags = [...new Set(albums.flatMap(a => a.data.tags ?? []))].sort();
       <div class="tag-filter" id="tag-filter">
         <span class="tag-label">// FILTER BY TAG:</span>
         {allTags.map(tag => (
-          <button class="tag-btn" data-tag={tag}>{tag}</button>
+          <button type="button" class="tag-btn" data-tag={tag}>{tag}</button>
         ))}
-        <button class="tag-btn tag-clear" id="tag-clear">✕ clear</button>
+        <button type="button" class="tag-btn tag-clear" id="tag-clear">✕ clear</button>
       </div>
     </div>
   )}
@@ -66,15 +66,15 @@ const allTags = [...new Set(albums.flatMap(a => a.data.tags ?? []))].sort();
     background: var(--panel);
     border: 1px solid var(--panel-border);
     box-shadow:
-      inset 1px 1px 0 rgba(255,255,255,0.06),
-      0 4px 20px rgba(0,0,0,0.5);
+      inset 1px 1px 0 rgba(255, 255, 255, 0.06),
+      0 4px 20px rgba(0, 0, 0, 0.5);
     text-decoration: none !important;
     transition: border-color 0.2s, box-shadow 0.2s, transform 0.2s;
     overflow: hidden;
   }
   .gallery-tile:hover {
     border-color: var(--cyan);
-    box-shadow: 0 0 16px rgba(0,234,255,0.15);
+    box-shadow: 0 0 16px rgba(0, 234, 255, 0.15);
     transform: translateY(-2px);
   }
   .gallery-tile.hidden {
@@ -152,7 +152,7 @@ const allTags = [...new Set(albums.flatMap(a => a.data.tags ?? []))].sort();
   .page-ellipsis {
     color: var(--dim);
     font-size: 0.75rem;
-    padding: 4px 4px;
+    padding: 4px;
     font-family: 'Courier New', monospace;
   }
   .tag-section {
@@ -192,7 +192,7 @@ const allTags = [...new Set(albums.flatMap(a => a.data.tags ?? []))].sort();
     color: var(--gold);
   }
   .tag-btn.active {
-    background: rgba(0,234,255,0.15);
+    background: rgba(0, 234, 255, 0.15);
     border-color: var(--cyan);
     color: var(--gold);
   }
@@ -221,7 +221,8 @@ const allTags = [...new Set(albums.flatMap(a => a.data.tags ?? []))].sort();
     });
   }
 
-  function renderPage(page) {
+  function renderPage(page, shouldScroll) {
+    if (shouldScroll === undefined) shouldScroll = true;
     currentPage = page;
     var filtered = getFilteredCards();
     var totalPages = Math.ceil(filtered.length / PER_PAGE);
@@ -232,7 +233,9 @@ const allTags = [...new Set(albums.flatMap(a => a.data.tags ?? []))].sort();
     filtered.slice(start, end).forEach(function(card) { card.classList.remove('hidden'); });
 
     renderPagination(page, totalPages);
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    if (shouldScroll) {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
   }
 
   function renderPagination(current, total) {
@@ -265,9 +268,10 @@ const allTags = [...new Set(albums.flatMap(a => a.data.tags ?? []))].sort();
         container.appendChild(span);
       } else {
         var btn = document.createElement('button');
+        btn.type = 'button';
         btn.className = 'page-btn' + (p === current ? ' active' : '');
         btn.textContent = p;
-        btn.addEventListener('click', function() { renderPage(p); });
+        btn.addEventListener('click', function() { renderPage(p, true); });
         container.appendChild(btn);
       }
     });
@@ -287,16 +291,16 @@ const allTags = [...new Set(albums.flatMap(a => a.data.tags ?? []))].sort();
           activeTags.add(tag);
           btn.classList.add('active');
         }
-        renderPage(1);
+        renderPage(1, true);
       });
     });
 
     clearBtn.addEventListener('click', function() {
       activeTags.clear();
       tagBtns.forEach(function(b) { b.classList.remove('active'); });
-      renderPage(1);
+      renderPage(1, true);
     });
   }
 
-  renderPage(1);
+  renderPage(1, false);
 </script>
