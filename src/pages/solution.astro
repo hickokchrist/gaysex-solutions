@@ -1,41 +1,49 @@
 ---
 import Base from '../layouts/Base.astro';
+
+const memes = [
+  'lrmm.webp',
+  'mbb.webp',
+  'heehee.webp',
+  'flop-operator.webp',
+  'snickysnack.webp',
+  'alex.webp',
+  'sorb3t.webp',
+  'logan.webp',
+  'flop-meme.webp',
+  'ash.webp',
+  'girl.webp',
+  'poosay.webp',
+  'flop-pilot.webp',
+  'flop-nn.webp',
+  'kris.webp',
+];
 ---
 <Base title="The Solution // Gaysex Solutions">
 
-  <div class="page-heading">>> The Solution</div>
-  <h1><a href="https://youtu.be/T0_Sir9DwSg?t=134" target="_blank">I'm a God Warrior</a></h1>
-  <h2><a href="https://youtu.be/mB7bT5UeXTk?si=UgGO-kn-hyqvP-AX" target="_blank">I give it up to god</a></h2>
+  <div class="page-heading">&gt;&gt; The Solution</div>
+  <h1><a href="https://youtu.be/T0_Sir9DwSg?t=134" target="_blank" rel="noopener noreferrer">I'm a God Warrior</a></h1>
+  <h2><a href="https://youtu.be/mB7bT5UeXTk?si=UgGO-kn-hyqvP-AX" target="_blank" rel="noopener noreferrer">I give it up to god</a></h2>
   <h3>and I don't want anyone with any..</h3>
   <p><i>tainted beliefs</i> doing anything with my FAMILY!</p>
 
   <hr class="content-divider" />
 
-  <p>Remind ya I'm kinda, down my... <a href="https://youtu.be/BeMfkP_WV1I?list=RDBeMfkP_WV1I&t=23" target="_blank">vagina</a></p>
+  <p>Remind ya I'm kinda, down my... <a href="https://youtu.be/BeMfkP_WV1I?list=RDBeMfkP_WV1I&t=23" target="_blank" rel="noopener noreferrer">vagina</a></p>
   <p><i>Meici dou xiang zhuangzuo...</i></p>
-  
-  <a href="/floptropica">
-    <div style="text-align: center;">
-      <img src="/images/floptropica.png" alt="Floptropica" style="max-width: 100%; height: auto;" />
-    </div>
+
+  <a href="/floptropica" class="floptropica-banner">
+    <img src="/images/floptropica.png" alt="Floptropica" />
   </a>
-<hr class="content-divider" />
+
+  <hr class="content-divider" />
+
   <div class="img-grid">
-    <div class="img-item"><img src="/images/lrmm.webp" /></div>
-    <div class="img-item"><img src="/images/mbb.webp" /></div>
-    <div class="img-item"><img src="/images/heehee.webp" /></div>
-    <div class="img-item"><img src="/images/flop-operator.webp" /></div>
-    <div class="img-item"><img src="/images/snickysnack.webp" /></div>
-    <div class="img-item"><img src="/images/alex.webp" /></div>
-    <div class="img-item"><img src="/images/sorb3t.webp" /></div>
-    <div class="img-item"><img src="/images/logan.webp" /></div>
-    <div class="img-item"><img src="/images/flop-meme.webp" /></div>
-    <div class="img-item"><img src="/images/ash.webp" /></div>
-    <div class="img-item"><img src="/images/girl.webp" /></div>
-    <div class="img-item"><img src="/images/poosay.webp" /></div>
-    <div class="img-item"><img src="/images/flop-pilot.webp" /></div>
-    <div class="img-item"><img src="/images/flop-nn.webp" /></div>
-    <div class="img-item"><img src="/images/kris.webp" /></div>
+    {memes.map((file) => (
+      <div class="img-item">
+        <img src={`/images/${file}`} alt="" loading="lazy" decoding="async" />
+      </div>
+    ))}
   </div>
 </Base>
 
@@ -63,14 +71,22 @@ import Base from '../layouts/Base.astro';
     margin-bottom: 8px;
   }
 
-/* Big custom horizontal line */
   .content-divider {
     display: block;
     border: none;
-    height: 4px; /* Thickness of the line */
-    background-color: var(--cyan); /* Uses your site's cyan theme color */
+    height: 4px;
+    background-color: var(--cyan);
     width: 100%;
     margin: 24px 0;
+  }
+
+  .floptropica-banner {
+    display: block;
+    text-align: center;
+  }
+  .floptropica-banner img {
+    max-width: 100%;
+    height: auto;
   }
 
   .img-grid {
@@ -81,13 +97,13 @@ import Base from '../layouts/Base.astro';
   }
 
   .img-item {
-    height: 220px; /* Fixed row height */
+    height: 220px;
     flex: 1 1 250px;
   }
 
   .img-item img {
-    width: wrap;
+    width: 100%;
     height: 100%;
-    object-fit: fill; /* Stretches/fits images as requested */
+    object-fit: fill;
   }
 </style>
